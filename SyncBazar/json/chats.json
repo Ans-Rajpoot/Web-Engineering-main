@@ -1,0 +1,50 @@
+[
+    {
+        "sender": "Ans",
+        "receiver": "Main Store (Saddar Central)",
+        "message": "Hello",
+        "timestamp": "2026-06-03T10:08:39.979715100Z"
+    },
+    {
+        "sender": "Ans",
+        "receiver": "Main Store (Saddar Central)",
+        "message": "i want rice",
+        "timestamp": "2026-06-03T10:08:53.302044Z"
+    },
+    {
+        "sender": "Talha",
+        "receiver": "Tayyab sons",
+        "message": "Hello Tayyab",
+        "timestamp": "2026-06-03T10:14:44.410793800Z"
+    },
+    {
+        "sender": "Talha",
+        "receiver": "Tayyab sons",
+        "message": "I want rice",
+        "timestamp": "2026-06-03T10:14:50.793117400Z"
+    },
+    {
+        "sender": "Talha",
+        "receiver": "Tayyab sons",
+        "message": "??",
+        "timestamp": "2026-06-03T10:20:03.564492Z"
+    },
+    {
+        "sender": "4",
+        "receiver": "5",
+        "message": "hello",
+        "timestamp": "2026-06-03T11:02:00.905482100Z"
+    },
+    {
+        "sender": "5",
+        "receiver": "4",
+        "message": "yes",
+        "timestamp": "2026-06-03T11:10:45.750966800Z"
+    },
+    {
+        "sender": "4",
+        "receiver": "5",
+        "message": "i want 2 kg rice",
+        "timestamp": "2026-06-03T11:40:01.323972100Z"
+    }
+]

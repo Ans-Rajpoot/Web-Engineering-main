@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar — Retailer Dashboard</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="dashboard.html">
+                SyncBazar <span class="badge bg-success fs-6 ms-1">B2B</span>
+            </a>
+            
+            <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav-collapse">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="nav-collapse">
+                <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+                    <span class="user-badge" id="nav-user-info">
+                        Welcome, Retailer
+                    </span>
+                    <!-- Dark Mode Toggle Button -->
+                    <button class="btn btn-outline-light btn-sm px-3 fw-bold" id="theme-toggle-btn" onclick="toggleTheme()">
+                        🌙 Dark Mode
+                    </button>
+                    <!-- Inventory Quick-access -->
+                    <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='inventory.html'">
+                        <i class="fas fa-boxes me-1"></i> Inventory
+                    </button>
+                    <!-- Network Quick-access -->
+                    <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='retailer_network.html'">
+                        <i class="fas fa-handshake me-1"></i> Retailer Network
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm px-3 fw-bold" onclick="performLogout()">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-wrapper flex-fill py-4 animate-fade-in">
+        <div class="row g-4">
+            
+            <!-- Left Panel: Stats & Activity -->
+            <div class="col-lg-4 col-12">
+                <div class="bg-white p-4 rounded-3 border shadow-sm h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h3 class="fw-bold mb-4 text-dark border-bottom pb-2" style="font-size: 1.4rem; display: flex; align-items: center; gap: 8px;">
+                            <span>📊</span> Shop Summary
+                        </h3>
+                        
+                        <!-- Stats Grid -->
+                        <div id="stats-container">
+                            <div class="text-center py-4 text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                Loading statistics...
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity Section -->
+                        <h4 class="fw-bold mt-4 mb-3 text-dark" style="font-size: 1.15rem;">
+                            Recent Logs
+                        </h4>
+                        <div id="recent-activities-list" class="list-group list-group-flush mb-4" style="font-size: 0.85rem;">
+                            <!-- Populate via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Feature Grid & Customer Order Management -->
+            <div class="col-lg-8 col-12">
+                <div class="d-flex flex-column gap-4 h-100">
+                    
+                    <!-- Features Section -->
+                    <div class="bg-white p-4 rounded-3 border shadow-sm">
+                        <h3 class="fw-bold mb-3 text-dark border-bottom pb-2" style="font-size: 1.4rem;">
+                            🎯 Platform Actions
+                        </h3>
+
+                        <div class="row g-3">
+                            <!-- Smart Inventory -->
+                            <div class="col-md-4 col-sm-6 col-12">
+                                <div class="feature-card-compact text-center p-3 rounded-3 border" onclick="window.location.href='inventory.html'">
+                                    <div class="icon fs-3 mb-1">📦</div>
+                                    <h6 class="fw-bold text-dark mb-0">Smart Inventory</h6>
+                                    <span class="text-muted small">Update Stock Items</span>
+                                </div>
+                            </div>
+
+                            <!-- Retailer Network -->
+                            <div class="col-md-4 col-sm-6 col-12">
+                                <div class="feature-card-compact text-center p-3 rounded-3 border" onclick="window.location.href='retailer_network.html'">
+                                    <div class="icon fs-3 mb-1">🤝</div>
+                                    <h6 class="fw-bold text-dark mb-0">Retail Network</h6>
+                                    <span class="text-muted small">B2B Stock Requests</span>
+                                </div>
+                            </div>
+
+                            <!-- Network Search -->
+                            <div class="col-md-4 col-sm-6 col-12">
+                                <div class="feature-card-compact text-center p-3 rounded-3 border" onclick="window.location.href='search.html'">
+                                    <div class="icon fs-3 mb-1">🔍</div>
+                                    <h6 class="fw-bold text-dark mb-0">Cross Search</h6>
+                                    <span class="text-muted small">Find Product Stock</span>
+                                </div>
+                            </div>
+
+                            <!-- Real-time Analysis -->
+                            <div class="col-md-4 col-sm-6 col-12">
+                                <div class="feature-card-compact text-center p-3 rounded-3 border" onclick="window.location.href='analysis.html'">
+                                    <div class="icon fs-3 mb-1">📊</div>
+                                    <h6 class="fw-bold text-dark mb-0">Analytics</h6>
+                                    <span class="text-muted small">Inventory Reports</span>
+                                </div>
+                            </div>
+
+                            <!-- Shop profile network -->
+                            <div class="col-md-4 col-sm-6 col-12">
+                                <div class="feature-card-compact text-center p-3 rounded-3 border" onclick="window.location.href='shops.html'">
+                                    <div class="icon fs-3 mb-1">🏪</div>
+                                    <h6 class="fw-bold text-dark mb-0">Registered Shops</h6>
+                                    <span class="text-muted small">Store Coordinates</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Order Fulfillment panel -->
+                    <div class="bg-white p-4 rounded-3 border shadow-sm flex-fill">
+                        <h3 class="fw-bold mb-3 text-dark border-bottom pb-2" style="font-size: 1.4rem; display: flex; align-items: center; gap: 8px;">
+                            <span>🛍️</span> Incoming Customer Orders Fulfiller
+                        </h3>
+
+                        <!-- Empty State UI -->
+                        <div class="text-center py-4 text-muted d-none" id="orders-empty-state">
+                            <div class="fs-4 mb-2"><i class="fas fa-clipboard-list"></i></div>
+                            <h6 class="fw-bold">No customer orders placed yet in the network.</h6>
+                        </div>
+
+                        <!-- Orders Table -->
+                        <div class="table-responsive d-none" id="orders-table-wrapper" style="max-height: 280px; overflow-y: auto;">
+                            <table class="table table-bordered table-striped table-hover small mb-0">
+                                <thead>
+                                    <tr class="table-light text-dark">
+                                        <th>ID</th>
+                                        <th>Customer</th>
+                                        <th>Items Ordered</th>
+                                        <th>Address</th>
+                                        <th>Total Value</th>
+                                        <th>Current Dispatch</th>
+                                        <th>Fulfill Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="retailer-orders-list">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-dark text-white text-center" style="font-size: 0.9rem;">
+        <div class="container">
+            © 2025 SyncBazar — Local Retail Network Platform
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

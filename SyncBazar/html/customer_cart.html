@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar — Shopping Cart & Checkout</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="customer_dashboard.html">
+                SyncBazar <span class="badge bg-primary fs-6 ms-1">B2C</span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='customer_dashboard.html'">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Shop
+                </button>
+                <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='customer_orders.html'">
+                    <i class="fas fa-history me-1"></i> Order History
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Wrapper -->
+    <div class="container main-wrapper flex-fill py-4 animate-fade-in">
+        
+        <h2 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+            <span>🛒</span> Shopping Cart & Checkout
+        </h2>
+
+        <!-- Empty State UI -->
+        <div class="text-center py-5 bg-white border rounded-3 shadow-sm d-none" id="cart-empty-state">
+            <div class="text-muted display-3 mb-3"><i class="fas fa-shopping-basket"></i></div>
+            <h4 class="fw-bold text-dark">Your Shopping Cart is Empty</h4>
+            <p class="text-muted mb-4 small">Browse our catalogue to add items to your cart before proceeding.</p>
+            <button class="btn btn-primary px-4 fw-bold" onclick="window.location.href='customer_dashboard.html'">
+                Go Shopping
+            </button>
+        </div>
+
+        <div class="row g-4" id="cart-layout">
+            <!-- Left Column: Cart Items List -->
+            <div class="col-lg-7 col-12">
+                <div class="bg-white p-3 rounded-3 border shadow-sm h-100">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">Items in Cart</h5>
+                    <div id="cart-items-container">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Checkout Form -->
+            <div class="col-lg-5 col-12">
+                <div class="bg-white p-3 rounded-3 border shadow-sm h-100">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">Order Checkout</h5>
+                    
+                    <!-- Pricing Breakdown -->
+                    <div class="bg-light p-3 rounded-3 border mb-4">
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Subtotal</span>
+                            <span id="checkout-subtotal">Rs. 0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Delivery Fee</span>
+                            <span class="text-success fw-bold">FREE</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Promo Discount</span>
+                            <span class="text-danger fw-bold" id="checkout-discount">- Rs. 0.00</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between fw-bold text-dark fs-5">
+                            <span>Total</span>
+                            <span id="checkout-total">Rs. 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Checkout Form Inputs -->
+                    <form id="checkout-form" class="needs-validation" onsubmit="submitCheckout(event)" novalidate>
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label for="checkout-name" class="form-label small fw-bold text-muted">Billing Full Name</label>
+                            <input type="text" class="form-control" id="checkout-name" placeholder="Enter your full name" required>
+                            <div class="invalid-feedback">Full Name is required for billing logs.</div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="checkout-address" class="form-label small fw-bold text-muted">Delivery Address</label>
+                            <textarea class="form-control" id="checkout-address" rows="3" placeholder="Enter complete delivery street address" required></textarea>
+                            <div class="invalid-feedback">Delivery street address is required for dispatch pipelines.</div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-4">
+                            <label for="checkout-payment" class="form-label small fw-bold text-muted">Payment Option</label>
+                            <select class="form-select" id="checkout-payment" onchange="toggleCardPaymentFields(this.value)" required>
+                                <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+                                <option value="Credit Card">Credit / Debit Card</option>
+                            </select>
+                        </div>
+
+                        <!-- Optional Card Payment Info -->
+                        <div id="card-fields" class="d-none border p-3 rounded-3 bg-light mb-4 animate-fade-in">
+                            <div class="mb-3">
+                                <label for="checkout-card-num" class="form-label small fw-bold text-muted">Card Number</label>
+                                <input type="text" class="form-control" id="checkout-card-num" placeholder="XXXX-XXXX-XXXX-XXXX" pattern="\\d{16}">
+                                <div class="invalid-feedback">Enter a valid 16-digit card number.</div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label for="checkout-card-expiry" class="form-label small fw-bold text-muted">Expiry</label>
+                                    <input type="text" class="form-control" id="checkout-card-expiry" placeholder="MM/YY">
+                                </div>
+                                <div class="col-6">
+                                    <label for="checkout-card-cvv" class="form-label small fw-bold text-muted">CVV</label>
+                                    <input type="text" class="form-control" id="checkout-card-cvv" placeholder="XXX" pattern="\\d{3}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Button -->
+                        <button type="submit" class="btn btn-success w-100 fw-bold fs-5 py-2" id="btn-checkout-submit">
+                            Confirm Purchase
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-dark text-white text-center" style="font-size: 0.9rem;">
+        <div class="container">
+            © 2025 SyncBazar — Local Retail Network Platform
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/app.js"></script>
+
+    <script>
+        const currentUser = checkAuth();
+        let cartItems = [];
+
+        $(document).ready(function() {
+            loadCartItems();
+        });
+
+        function loadCartItems() {
+            cartItems = JSON.parse(localStorage.getItem('syncbazar_cart')) || [];
+            renderCartList();
+        }
+
+        function renderCartList() {
+            if (cartItems.length === 0) {
+                $("#cart-layout").addClass('d-none');
+                $("#cart-empty-state").removeClass('d-none');
+                return;
+            }
+
+            $("#cart-layout").removeClass('d-none');
+            $("#cart-empty-state").addClass('d-none');
+
+            let html = "";
+            let subtotal = 0;
+
+            cartItems.forEach((item, index) => {
+                const totalItemPrice = item.unit_price * item.quantity;
+                subtotal += totalItemPrice;
+
+                html += `
+                    <div class="card border shadow-sm p-3 mb-3 bg-light rounded-3 animate-fade-in">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-5 col-12">
+                                <h6 class="fw-bold text-dark mb-1">${item.item_name}</h6>
+                                <p class="text-muted small mb-0"><i class="fas fa-store me-1 text-primary"></i> ${item.shop_name}</p>
+                            </div>
+                            <div class="col-md-3 col-6 text-md-center">
+                                <span class="fw-bold text-muted">${formatCurrency(item.unit_price)}</span>
+                            </div>
+                            <div class="col-md-2 col-6 d-flex align-items-center justify-content-md-center gap-2">
+                                <button class="btn btn-outline-secondary btn-xs px-2 py-0 fw-bold" onclick="modifyItemQty(${index}, -1)">-</button>
+                                <span class="fw-bold px-2">${item.quantity}</span>
+                                <button class="btn btn-outline-secondary btn-xs px-2 py-0 fw-bold" onclick="modifyItemQty(${index}, 1)">+</button>
+                            </div>
+                            <div class="col-md-2 col-12 d-flex align-items-center justify-content-between justify-content-md-end gap-3 mt-md-0 mt-3">
+                                <span class="fw-bold text-success font-monospace">${formatCurrency(totalItemPrice)}</span>
+                                <button class="btn btn-link text-danger p-0 border-0" onclick="removeCartItem(${index})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            $("#cart-items-container").html(html);
+
+            // Compute total billing details
+            $("#checkout-subtotal").text(formatCurrency(subtotal));
+            
+            // Check for discount promo (mocked 20% off)
+            const discount = subtotal >= 1000 ? subtotal * 0.20 : 0.0;
+            $("#checkout-discount").text(`- ${formatCurrency(discount)}`);
+
+            const total = subtotal - discount;
+            $("#checkout-total").text(formatCurrency(total));
+        }
+
+        function modifyItemQty(index, delta) {
+            const item = cartItems[index];
+            if (!item) return;
+
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                removeCartItem(index);
+                return;
+            }
+
+            if (item.quantity > item.max_stock) {
+                showToast('Availability', `Cannot exceed max available retailer stock (${item.max_stock} units)!`, 'warning');
+                item.quantity = item.max_stock;
+            }
+
+            localStorage.setItem('syncbazar_cart', JSON.stringify(cartItems));
+            renderCartList();
+        }
+
+        function removeCartItem(index) {
+            cartItems.splice(index, 1);
+            localStorage.setItem('syncbazar_cart', JSON.stringify(cartItems));
+            renderCartList();
+            showToast('Shopping Cart', 'Removed product from cart.', 'warning');
+        }
+
+        function toggleCardPaymentFields(method) {
+            const cardFields = $("#card-fields");
+            if (method === 'Credit Card') {
+                cardFields.removeClass('d-none');
+                $("#checkout-card-num").prop('required', true);
+                $("#checkout-card-expiry").prop('required', true);
+                $("#checkout-card-cvv").prop('required', true);
+            } else {
+                cardFields.addClass('d-none');
+                $("#checkout-card-num").prop('required', false);
+                $("#checkout-card-expiry").prop('required', false);
+                $("#checkout-card-cvv").prop('required', false);
+            }
+        }
+
+        // Handles checkout form execution with validation triggers
+        function submitCheckout(event) {
+            event.preventDefault();
+            const form = document.getElementById('checkout-form');
+
+            // Apply Bootstrap CSS Validation Class
+            form.classList.add('was-validated');
+
+            if (!form.checkValidity()) {
+                showToast('Checkout Validation', 'Please fix form fields before confirmation.', 'danger');
+                return;
+            }
+
+            $("#btn-checkout-submit").prop('disabled', true).text('Confirming Purchase...');
+
+            const totalVal = parseFloat($("#checkout-total").text().replace(/[^0-9.-]+/g,"")) || 0;
+            const address = $("#checkout-address").val().trim();
+            const payment = $("#checkout-payment").val();
+
+            const payload = {
+                user_id: currentUser ? currentUser.user_id : 1,
+                username: currentUser ? currentUser.username : 'Guest',
+                items: cartItems,
+                total_amount: totalVal,
+                shipping_address: address,
+                payment_method: payment
+            };
+
+            // Call AJAX Bridge
+            setTimeout(() => {
+                try {
+                    const response = LocalDB.customerCreateOrder(payload);
+                    $("#btn-checkout-submit").prop('disabled', false).text('Confirm Purchase');
+
+                    if (response.success) {
+                        // Clear Cart on successful checkout!
+                        localStorage.removeItem('syncbazar_cart');
+                        showToast('Checkout Success', 'Your order was successfully placed!', 'success');
+                        
+                        setTimeout(() => {
+                            window.location.href = 'customer_orders.html';
+                        }, 1200);
+                    } else {
+                        showToast('Checkout Error', response.error, 'danger');
+                    }
+                } catch(err) {
+                    console.error("Checkout crash:", err);
+                    $("#btn-checkout-submit").prop('disabled', false).text('Confirm Purchase');
+                    showToast('Checkout Error', 'Backend server failed to process checkout transaction.', 'danger');
+                }
+            }, 600);
+        }
+    </script>
+</body>
+</html>

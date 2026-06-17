@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar - Inventory Management</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="dashboard.html">
+                SyncBazar
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="user-badge me-3" id="nav-user-info">
+                    Welcome, Admin (admin)
+                </span>
+                <button class="btn btn-outline-light btn-sm px-3 fw-bold me-2" onclick="window.location.href='dashboard.html'">
+                    Dashboard
+                </button>
+                <button class="btn btn-outline-danger btn-sm px-3 fw-bold" onclick="performLogout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid main-wrapper px-4 animate-fade-in">
+        
+        <!-- Page Title & Controls Header -->
+        <div class="d-flex flex-md-row flex-column justify-content-between align-items-md-center align-items-start gap-3 bg-white p-3 rounded-3 border shadow-sm mb-4">
+            <h2 class="fw-bold mb-0 text-dark" style="font-size: 1.55rem; display: flex; align-items: center; gap: 10px;">
+                <span>📦</span> Smart Inventory Management
+            </h2>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-sm px-3 fw-bold" onclick="openAddModal()">
+                    ➕ Add Item
+                </button>
+                <button class="btn btn-info btn-sm px-3 text-white fw-bold" id="btn-edit" onclick="openEditModal()">
+                    ✏️ Edit Item
+                </button>
+                <button class="btn btn-danger btn-sm px-3 fw-bold" id="btn-delete" onclick="handleDeleteItem()">
+                    🗑️ Delete Item
+                </button>
+                <button class="btn btn-secondary btn-sm px-3 fw-bold" onclick="loadInventory()">
+                    🔄 Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white p-3 rounded-3 border shadow-sm mb-4">
+            <!-- Search Control -->
+            <div class="row align-items-center mb-3">
+                <div class="col-md-4 col-12 d-flex align-items-center">
+                    <label for="search-input" class="form-label mb-0 fw-bold me-2" style="font-size: 0.95rem;">Search:</label>
+                    <input type="text" class="form-control form-control-custom" id="search-input" placeholder="Type name, category, SKU or supplier..." oninput="handleSearch(this.value)">
+                </div>
+            </div>
+
+            <!-- Inventory Treeview / Table -->
+            <div class="table-responsive table-responsive-custom">
+                <table class="table table-custom align-middle" id="inventory-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th style="width: 100px;">Quantity</th>
+                            <th style="width: 130px;">Price</th>
+                            <th>Location</th>
+                            <th>Supplier</th>
+                            <th style="width: 140px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-list">
+                        <!-- Filled via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar (Footer Info) -->
+    <div class="status-bar-custom mt-auto">
+        <span id="inventory-stats-text">Loading item data...</span>
+        <span class="small font-monospace" style="font-size: 0.8rem;">SyncBazar Database Status: Active</span>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+                <div class="modal-header modal-header-custom">
+                    <h5 class="modal-title fw-bold" id="addModalLabel">➕ Add New Inventory Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="add-alert-placeholder"></div>
+                    <form id="add-form" onsubmit="submitAddItem(event)">
+                        <div class="mb-3">
+                            <label for="add-name" class="form-label fw-semibold">Item Name*</label>
+                            <input type="text" class="form-control form-control-custom" id="add-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="add-category" class="form-label fw-semibold">Category</label>
+                            <input type="text" class="form-control form-control-custom" id="add-category" value="General">
+                        </div>
+                        <div class="mb-3">
+                            <label for="add-sku" class="form-label fw-semibold">SKU</label>
+                            <input type="text" class="form-control form-control-custom" id="add-sku">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="add-quantity" class="form-label fw-semibold">Quantity*</label>
+                                <input type="number" class="form-control form-control-custom" id="add-quantity" value="0" min="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label for="add-price" class="form-label fw-semibold">Price*</label>
+                                <input type="number" step="0.01" class="form-control form-control-custom" id="add-price" value="0.00" min="0" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="add-location" class="form-label fw-semibold">Location</label>
+                            <input type="text" class="form-control form-control-custom" id="add-location" value="Main Store">
+                        </div>
+                        <div class="mb-4">
+                            <label for="add-supplier" class="form-label fw-semibold">Supplier</label>
+                            <input type="text" class="form-control form-control-custom" id="add-supplier">
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-success px-4">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Item Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+                <div class="modal-header modal-header-custom" style="background-color: var(--primary);">
+                    <h5 class="modal-title fw-bold" id="editModalLabel">✏️ Edit Inventory Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="edit-alert-placeholder"></div>
+                    <form id="edit-form" onsubmit="submitEditItem(event)">
+                        <input type="hidden" id="edit-id">
+                        <div class="mb-3">
+                            <label for="edit-name" class="form-label fw-semibold">Item Name*</label>
+                            <input type="text" class="form-control form-control-custom" id="edit-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-category" class="form-label fw-semibold">Category</label>
+                            <input type="text" class="form-control form-control-custom" id="edit-category">
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-sku" class="form-label fw-semibold">SKU</label>
+                            <input type="text" class="form-control form-control-custom" id="edit-sku">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="edit-quantity" class="form-label fw-semibold">Quantity*</label>
+                                <input type="number" class="form-control form-control-custom" id="edit-quantity" min="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label for="edit-price" class="form-label fw-semibold">Price*</label>
+                                <input type="number" step="0.01" class="form-control form-control-custom" id="edit-price" min="0" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-location" class="form-label fw-semibold">Location</label>
+                            <input type="text" class="form-control form-control-custom" id="edit-location">
+                        </div>
+                        <div class="mb-4">
+                            <label for="edit-supplier" class="form-label fw-semibold">Supplier</label>
+                            <input type="text" class="form-control form-control-custom" id="edit-supplier">
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4">Update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/inventory.js"></script>
+</body>
+</html>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar - Super Admin Control Panel</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        :root {
+            --admin-primary: #6366f1;
+            --admin-secondary: #4f46e5;
+            --admin-dark-bg: #0b0f19;
+            --admin-card-bg: rgba(30, 41, 59, 0.45);
+            --admin-card-border: rgba(255, 255, 255, 0.08);
+            --admin-text-primary: #f8fafc;
+            --admin-text-secondary: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        body.light-mode .glass-admin-card {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            color: #0f172a;
+        }
+
+        body.light-mode .sidebar {
+            background: #0f172a;
+            color: white;
+        }
+
+        body.light-mode .table-custom td {
+            color: #334155;
+            border-bottom-color: #e2e8f0;
+        }
+
+        body.light-mode .table-custom th {
+            background-color: #f8fafc;
+            color: #475569;
+        }
+
+        .sidebar {
+            background: #0b0f19;
+            min-height: 100vh;
+            border-right: 1px solid var(--admin-card-border);
+            padding: 2rem 1.5rem;
+            z-index: 100;
+        }
+
+        .brand-header {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.50rem;
+            background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-item-custom {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--admin-text-secondary);
+            padding: 0.85rem 1.25rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-item-custom:hover, .nav-item-custom.active {
+            color: white;
+            background: rgba(99, 102, 241, 0.15);
+            box-shadow: inset 3px 0 0 #6366f1;
+        }
+
+        body.light-mode .nav-item-custom:hover, body.light-mode .nav-item-custom.active {
+            color: #6366f1;
+            background: #f1f5f9;
+        }
+
+        .glass-admin-card {
+            background: var(--admin-card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--admin-card-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 50%;
+            bottom: -20px;
+            right: -20px;
+        }
+
+        .kpi-val {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            margin-top: 0.25rem;
+        }
+
+        body.light-mode .kpi-val {
+            color: #0f172a;
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--admin-text-secondary);
+        }
+
+        .table-custom {
+            color: #cbd5e1;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-custom th {
+            background: rgba(255, 255, 255, 0.02);
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            padding: 1rem 1.25rem;
+            border-bottom: 2px solid var(--admin-card-border);
+        }
+
+        .table-custom td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--admin-card-border);
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .table-custom tbody tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-badge-custom {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .badge-active {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+        }
+
+        .badge-suspended {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .badge-pending {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .badge-completed {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .badge-cancelled {
+            background-color: rgba(100, 116, 139, 0.15);
+            color: #94a3b8;
+        }
+
+        .modal-glass {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--admin-card-border);
+            border-radius: 24px;
+            color: white;
+            backdrop-filter: blur(20px);
+        }
+
+        body.light-mode .modal-glass {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .form-control-admin {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 12px;
+            padding: 0.65rem 1rem;
+        }
+
+        body.light-mode .form-control-admin {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .form-control-admin:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #6366f1;
+            color: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        body.light-mode .form-control-admin:focus {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .chat-row {
+            border-bottom: 1px solid var(--admin-card-border);
+            padding: 0.85rem 1rem;
+            transition: background 0.2s ease;
+        }
+
+        .chat-row:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .chat-timestamp {
+            font-size: 0.75rem;
+            color: var(--admin-text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid g-0">
+        <div class="row g-0">
+            <!-- Sidebar Panel Grid -->
+            <div class="col-md-3 col-lg-2 sidebar d-flex flex-column">
+                <div class="brand-header">
+                    <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i> SyncBazar
+                </div>
+
+                <div class="flex-grow-1">
+                    <a class="nav-item-custom active" onclick="switchTab('dashboard')" id="nav-dashboard">
+                        <i class="fa-solid fa-chart-pie"></i> Overview Dashboard
+                    </a>
+                    <a class="nav-item-custom" onclick="switchTab('users')" id="nav-users">
+                        <i class="fa-solid fa-user-shield"></i> User Accounts CRUD
+                    </a>
+                    <a class="nav-item-custom" onclick="switchTab('inventory')" id="nav-inventory">
+                        <i class="fa-solid fa-boxes-stacked"></i> Catalog Override
+                    </a>
+                    <a class="nav-item-custom" onclick="switchTab('orders')" id="nav-orders">
+                        <i class="fa-solid fa-receipt"></i> B2C Order Monitor
+                    </a>
+                    <a class="nav-item-custom" onclick="switchTab('audit')" id="nav-audit">
+                        <i class="fa-solid fa-comments-dollar"></i> Network Auditing
+                    </a>
+                    <a class="nav-item-custom" onclick="switchTab('settings')" id="nav-settings">
+                        <i class="fa-solid fa-screwdriver-wrench"></i> Platform Settings
+                    </a>
+                </div>
+
+                <div class="mt-auto pt-4 border-top border-white border-opacity-10">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="avatar bg-indigo bg-opacity-20 text-indigo rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background: rgba(99,102,241,0.2); color: #818cf8;">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold" style="font-size: 0.85rem;" id="admin-display-name">Super Admin</h6>
+                            <p class="mb-0 text-muted" style="font-size: 0.70rem;">System Administrator</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger w-100 rounded-pill py-2" onclick="performLogout()">
+                        <i class="fa-solid fa-power-off me-2"></i> Log Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Work Pane Grid -->
+            <div class="col-md-9 col-lg-10 p-4 p-md-5 overflow-y-auto" style="max-height: 100vh;">
+                <!-- Header Actions row -->
+                <div class="d-flex justify-content-between align-items-center mb-5 pb-3 border-bottom border-white border-opacity-5">
+                    <div>
+                        <h4 class="fw-bold mb-0 text-white" id="main-pane-title">Super Admin Portal</h4>
+                        <p class="text-muted mb-0" id="main-pane-subtitle">Global configuration, audit logs, and status controls.</p>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <button id="theme-toggle-btn" class="btn btn-outline-light rounded-pill px-4" onclick="toggleThemeAndNotify()" style="backdrop-filter: blur(8px); background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15);">
+                            🌙 Dark Mode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI stats panel rows (Show globally or hide inside detail settings) -->
+                <div class="row g-4 mb-5" id="kpi-panel">
+                    <div class="col-md-3">
+                        <div class="glass-admin-card kpi-card">
+                            <div class="kpi-title">Active Platform Users</div>
+                            <div class="kpi-val" id="kpi-active-users">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-admin-card kpi-card">
+                            <div class="kpi-title">Total Catalog Value</div>
+                            <div class="kpi-val" id="kpi-inventory-val">Rs. 0.00</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-admin-card kpi-card">
+                            <div class="kpi-title">Global Customer Orders</div>
+                            <div class="kpi-val" id="kpi-total-orders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-admin-card kpi-card">
+                            <div class="kpi-title">Active B2B Pipeline Requests</div>
+                            <div class="kpi-val" id="kpi-active-b2b">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC TAB PANELS -->
+
+                <!-- 1. DASHBOARD OVERVIEW PANES -->
+                <div class="tab-pane-custom animate-fade-in" id="panel-dashboard">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="glass-admin-card h-100">
+                                <h5 class="fw-bold mb-4"><i class="fa-solid fa-chart-line me-2 text-indigo"></i> Recent Platform Activity Logs</h5>
+                                <div class="table-responsive" style="max-height: 380px;">
+                                    <table class="table-custom">
+                                        <thead>
+                                            <tr>
+                                                <th>Action</th>
+                                                <th>Description</th>
+                                                <th>Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recent-activities-table">
+                                            <tr>
+                                                <td colspan="3" class="text-center text-muted">Loading logs...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="glass-admin-card h-100">
+                                <h5 class="fw-bold mb-4"><i class="fa-solid fa-circle-info me-2 text-indigo"></i> Platform Health Status</h5>
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex justify-content-between p-3 rounded-3 bg-white bg-opacity-5 border border-white border-opacity-5">
+                                        <span>Flask JSON Engine Endpoint</span>
+                                        <span class="text-success"><i class="fa-solid fa-circle-check me-2"></i> Online</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between p-3 rounded-3 bg-white bg-opacity-5 border border-white border-opacity-5">
+                                        <span>Physical Shops Registered</span>
+                                        <span class="fw-bold" id="health-total-shops">0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between p-3 rounded-3 bg-white bg-opacity-5 border border-white border-opacity-5">
+                                        <span>Total Catalog Items</span>
+                                        <span class="fw-bold" id="health-total-items">0</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between p-3 rounded-3 bg-white bg-opacity-5 border border-white border-opacity-5">
+                                        <span>Auto-approve B2B requests</span>
+                                        <span class="badge rounded-pill bg-secondary bg-opacity-25" id="health-b2b-flag">Inactive</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. USERS DIRECTORY CRUD -->
+                <div class="tab-pane-custom animate-fade-in d-none" id="panel-users">
+                    <div class="glass-admin-card">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">Platform User Accounts Directory</h5>
+                            <button class="btn btn-sm btn-indigo" onclick="openUserModal(null)" style="background: var(--admin-primary); color: white;">
+                                <i class="fa-solid fa-user-plus me-2"></i> Add New User
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Full Name</th>
+                                        <th>Username</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-directory-table">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Loading user database...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. GLOBAL CATALOG OVERRIDE -->
+                <div class="tab-pane-custom animate-fade-in d-none" id="panel-inventory">
+                    <div class="glass-admin-card">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0">Global Store Catalog Management</h5>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control form-control-admin" id="inventory-search" placeholder="Search catalog globally..." onkeyup="refreshInventoryData()">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Product Name</th>
+                                        <th>Category</th>
+                                        <th>Owner Shop</th>
+                                        <th>Unit Price</th>
+                                        <th>Stock Qty</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="catalog-directory-table">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">Loading platform inventory...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. B2C ORDER MONITOR -->
+                <div class="tab-pane-custom animate-fade-in d-none" id="panel-orders">
+                    <div class="glass-admin-card">
+                        <h5 class="fw-bold mb-4">Platform B2C Orders dispatch pipeline</h5>
+                        <div class="table-responsive">
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Ordered Products</th>
+                                        <th>Total Val</th>
+                                        <th>Dispatch State</th>
+                                        <th>Date Placed</th>
+                                        <th class="text-end">Update Dispatch</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-monitor-table">
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">Loading platform orders...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. B2B NETWORK AUDITING -->
+                <div class="tab-pane-custom animate-fade-in d-none" id="panel-audit">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="glass-admin-card h-100">
+                                <h5 class="fw-bold mb-4"><i class="fa-solid fa-arrow-right-arrow-left me-2 text-indigo"></i> B2B Stock Transfer Requests Pipeline</h5>
+                                <div class="table-responsive" style="max-height: 480px;">
+                                    <table class="table-custom">
+                                        <thead>
+                                            <tr>
+                                                <th>Req ID</th>
+                                                <th>From Shop</th>
+                                                <th>To Shop</th>
+                                                <th>Item Name</th>
+                                                <th>Quantity</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="b2b-requests-table">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">Loading requests...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="glass-admin-card h-100">
+                                <h5 class="fw-bold mb-4"><i class="fa-solid fa-messages me-2 text-indigo"></i> Retailer Network Chat Logs</h5>
+                                <div id="chats-auditor-log" class="d-flex flex-column gap-2" style="max-height: 480px; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 12px;">
+                                    <div class="text-center text-muted py-5">Loading retailer messaging streams...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. PLATFORM SETTINGS -->
+                <div class="tab-pane-custom animate-fade-in d-none" id="panel-settings">
+                    <div class="glass-admin-card">
+                        <h5 class="fw-bold mb-4">Platform Administration Flags & Flags</h5>
+                        <form id="settings-flags-form" onsubmit="saveSystemSettings(event)">
+                            <div class="mb-4">
+                                <div class="form-check form-switch p-3 rounded bg-white bg-opacity-5 border border-white border-opacity-5">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="settings-maintenance-mode" style="width: 40px; height: 20px;">
+                                    <label class="form-check-label fw-bold" for="settings-maintenance-mode">Maintenance Mode Override</label>
+                                    <p class="text-muted mb-0 mt-1" style="font-size: 0.8rem;">Suspends logins for all standard Customer and Retailer roles globally.</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="form-check form-switch p-3 rounded bg-white bg-opacity-5 border border-white border-opacity-5">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="settings-auto-approve-b2b" style="width: 40px; height: 20px;">
+                                    <label class="form-check-label fw-bold" for="settings-auto-approve-b2b">Auto-approve B2B Stock Requests</label>
+                                    <p class="text-muted mb-0 mt-1" style="font-size: 0.8rem;">Forces all retailer stock transfer request pipelines to instant auto-approval status.</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="form-check form-switch p-3 rounded bg-white bg-opacity-5 border border-white border-opacity-5">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="settings-enable-notifications" checked style="width: 40px; height: 20px;">
+                                    <label class="form-check-label fw-bold" for="settings-enable-notifications">Enforce Email/SMS Log System Alerts</label>
+                                    <p class="text-muted mb-0 mt-1" style="font-size: 0.8rem;">Enable email notification simulators inside the active server console logs.</p>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-indigo px-5 py-2 fw-bold" style="background: var(--admin-primary); color: white;">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Save System Flags
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- USERS DIRECTORY EDIT/ADD MODAL -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-glass border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="userModalTitle">Edit User Account</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="user-modal-form" onsubmit="saveUserAccount(event)">
+                        <input type="hidden" id="modal-user-id">
+                        
+                        <div class="mb-3">
+                            <label for="modal-full-name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control form-control-admin" id="modal-full-name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal-username" class="form-label">Username</label>
+                            <input type="text" class="form-control form-control-admin" id="modal-username" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal-password" class="form-label">Password</label>
+                            <input type="password" class="form-control form-control-admin" id="modal-password" placeholder="Enter new password (optional or required for new users)">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal-role" class="form-label">User Role</label>
+                            <select class="form-select form-control-admin" id="modal-role" required>
+                                <option value="customer">Customer</option>
+                                <option value="retailer">Retailer</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="modal-status" class="form-label">Account Status</label>
+                            <select class="form-select form-control-admin" id="modal-status" required>
+                                <option value="Active">Active</option>
+                                <option value="Suspended">Suspended</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-0">
+                            <button type="button" class="btn btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-indigo rounded-pill px-4" style="background: var(--admin-primary); color: white;">Save Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATALOG OVERRIDE EDIT MODAL -->
+    <div class="modal fade" id="itemModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-glass border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="itemModalTitle">Edit Catalog Item</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="item-modal-form" onsubmit="saveCatalogItem(event)">
+                        <input type="hidden" id="modal-item-id">
+                        
+                        <div class="mb-3">
+                            <label for="modal-item-name" class="form-label">Product Name</label>
+                            <input type="text" class="form-control form-control-admin" id="modal-item-name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal-item-sku" class="form-label">SKU Code</label>
+                            <input type="text" class="form-control form-control-admin" id="modal-item-sku" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal-item-category" class="form-label">Category</label>
+                            <input type="text" class="form-control form-control-admin" id="modal-item-category" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="modal-item-price" class="form-label">Unit Price (Rs.)</label>
+                            <input type="number" step="0.01" min="0" class="form-control form-control-admin" id="modal-item-price" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="modal-item-quantity" class="form-label">Available Stock Qty</label>
+                            <input type="number" min="0" class="form-control form-control-admin" id="modal-item-quantity" required>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-0">
+                            <button type="button" class="btn btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-indigo rounded-pill px-4" style="background: var(--admin-primary); color: white;">Save Product</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Global application script -->
+    <script src="../js/app.js"></script>
+    <script>
+        // Check active session authentication
+        let currentAdminUser = null;
+        $(document).ready(function() {
+            currentAdminUser = checkAuth();
+            if (currentAdminUser) {
+                $('#admin-display-name').text(currentAdminUser.full_name);
+                refreshGlobalDashboardStats();
+                refreshActivityLogList();
+            }
+        });
+
+        // Theme management overrides
+        function toggleThemeAndNotify() {
+            toggleTheme();
+            const currentTheme = localStorage.getItem('syncbazar_theme') || 'light';
+            if (currentTheme === 'light') {
+                $('body').addClass('light-mode');
+                $('#theme-toggle-btn').html("🌙 Dark Mode");
+            } else {
+                $('body').removeClass('light-mode');
+                $('#theme-toggle-btn').html("☀️ Light Mode");
+            }
+        }
+
+        // Tab Switching Router
+        function switchTab(tabName) {
+            $('.nav-item-custom').removeClass('active');
+            $(`#nav-${tabName}`).addClass('active');
+
+            $('.tab-pane-custom').addClass('d-none');
+            $(`#panel-${tabName}`).removeClass('d-none');
+
+            // Hide/Show KPI Panel based on focus settings
+            if (tabName === 'settings') {
+                $('#kpi-panel').addClass('d-none');
+            } else {
+                $('#kpi-panel').removeClass('d-none');
+            }
+
+            // Update Panel Titles dynamically
+            const titles = {
+                dashboard: { title: "Super Admin Portal", subtitle: "Global configuration, audit logs, and status controls." },
+                users: { title: "User Directory Access", subtitle: "Complete identity directory CRUD and user status suspension triggers." },
+                inventory: { title: "Inventory Catalog Overrides", subtitle: "Inspect platform items and globally modify or delete any sku." },
+                orders: { title: "Global Orders Tracking", subtitle: "Monitor active customer orders and update dispatch status controls." },
+                audit: { title: "B2B Auditing Platform", subtitle: "Review stock requests pipeline logs and retailer chat logs." },
+                settings: { title: "Platform System Flags", subtitle: "Manage feature toggles, auto-approvals, and diagnostics." }
+            };
+
+            const selected = titles[tabName];
+            $('#main-pane-title').text(selected.title);
+            $('#main-pane-subtitle').text(selected.subtitle);
+
+            // Fetch dynamic tab-specific data arrays
+            if (tabName === 'users') refreshUsersDirectory();
+            else if (tabName === 'inventory') refreshInventoryData();
+            else if (tabName === 'orders') refreshOrdersMonitor();
+            else if (tabName === 'audit') refreshAuditingStreams();
+            else if (tabName === 'settings') refreshSystemSettingsForm();
+            else if (tabName === 'dashboard') {
+                refreshGlobalDashboardStats();
+                refreshActivityLogList();
+            }
+        }
+
+        // --- GLOBAL STATISTICS & RECENT ACTIVITIES ---
+
+        function refreshGlobalDashboardStats() {
+            // Aggregate KPIs dynamically from raw lists to ensure zero placeholders or mock text!
+            const users = LocalDB.adminGetUsers();
+            const items = LocalDB.getItems();
+            const orders = LocalDB.customerGetOrders(1, 'admin');
+            const requests = LocalDB.retailerGetRequests(1); // Call with admin role
+            const shops = LocalDB.getShops();
+
+            const activeUsers = users.filter(u => u.status === 'Active').length;
+            const inventoryVal = items.reduce((sum, i) => sum + (i.quantity * i.unit_price), 0);
+            
+            // Render to visual elements
+            $('#kpi-active-users').text(activeUsers);
+            $('#kpi-inventory-val').text(formatCurrency(inventoryVal));
+            $('#kpi-total-orders').text(orders.length);
+            
+            // Aggregate pending B2B requests
+            const pendingB2B = requests.filter(r => r.status === 'Pending').length;
+            $('#kpi-active-b2b').text(pendingB2B);
+
+            // Health statuses
+            $('#health-total-shops').text(shops.length);
+            $('#health-total-items').text(items.length);
+
+            // Fetch active system flags to sync display
+            const settings = LocalDB.adminGetSettings();
+            if (settings) {
+                $('#health-b2b-flag')
+                    .text(settings.auto_approve_b2b ? 'Active' : 'Inactive')
+                    .removeClass('bg-secondary bg-success')
+                    .addClass(settings.auto_approve_b2b ? 'bg-success text-white' : 'bg-secondary bg-opacity-25');
+            }
+        }
+
+        function refreshActivityLogList() {
+            // Read backend activity simulator logger
+            $.ajax({
+                url: '/api/activities',
+                type: 'GET',
+                dataType: 'json',
+                success: function(activities) {
+                    const sorted = activities.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 8);
+                    const tbody = $('#recent-activities-table');
+                    tbody.empty();
+
+                    if (!sorted.length) {
+                        tbody.append('<tr><td colspan="3" class="text-center text-muted">No activity logs recorded.</td></tr>');
+                        return;
+                    }
+
+                    sorted.forEach(act => {
+                        const date = new Date(act.timestamp).toLocaleTimeString();
+                        tbody.append(`
+                            <tr>
+                                <td><span class="badge bg-indigo bg-opacity-20 text-indigo rounded-pill px-2 py-1" style="color: #818cf8; background: rgba(99,102,241,0.15);">${act.activity_type}</span></td>
+                                <td>${act.description}</td>
+                                <td class="text-muted">${date}</td>
+                            </tr>
+                        `);
+                    });
+                },
+                error: function() {
+                    console.error("Failed to load platform activities stream.");
+                }
+            });
+        }
+
+        // --- 1. USERS CRUD DIRECTORY ACTIONS ---
+
+        function refreshUsersDirectory() {
+            const users = LocalDB.adminGetUsers();
+            const tbody = $('#users-directory-table');
+            tbody.empty();
+
+            if (!users.length) {
+                tbody.append('<tr><td colspan="6" class="text-center text-muted">No registered users in system.</td></tr>');
+                return;
+            }
+
+            users.forEach(user => {
+                const statusBadge = user.status === 'Active' 
+                    ? '<span class="status-badge-custom badge-active"><i class="fa-solid fa-circle-check me-1"></i> Active</span>'
+                    : '<span class="status-badge-custom badge-suspended"><i class="fa-solid fa-ban me-1"></i> Suspended</span>';
+                
+                const roleBadge = `<span class="badge rounded-pill bg-light text-dark text-capitalize px-3">${user.role}</span>`;
+
+                // Add delete safety check to prevent admin locking themselves out
+                const isSuperAdmin = user.username === 'superadmin';
+                const actionsHtml = isSuperAdmin 
+                    ? `<span class="text-muted" style="font-size: 0.8rem;"><i class="fa-solid fa-shield-halved me-1"></i> System Account</span>`
+                    : `
+                        <button class="btn btn-sm btn-outline-primary me-2 rounded-pill px-3" onclick="openUserModal(${JSON.stringify(user).replace(/"/g, '&quot;')})">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                        </button>
+                        <button class="btn btn-sm ${user.status === 'Active' ? 'btn-outline-warning' : 'btn-outline-success'} me-2 rounded-pill px-3" onclick="toggleUserStatus(${user.user_id}, '${user.status}')">
+                            <i class="fa-solid ${user.status === 'Active' ? 'fa-user-slash' : 'fa-user-check'}"></i> ${user.status === 'Active' ? 'Suspend' : 'Activate'}
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="deleteUserAccount(${user.user_id}, '${user.username}')">
+                            <i class="fa-solid fa-trash-can"></i> Delete
+                        </button>
+                    `;
+
+                tbody.append(`
+                    <tr>
+                        <td><strong>#${user.user_id}</strong></td>
+                        <td>${user.full_name}</td>
+                        <td><code>${user.username}</code></td>
+                        <td>${roleBadge}</td>
+                        <td>${statusBadge}</td>
+                        <td class="text-end">${actionsHtml}</td>
+                    </tr>
+                `);
+            });
+        }
+
+        function openUserModal(userObj) {
+            $("#user-modal-form")[0].reset();
+            if (userObj) {
+                $('#userModalTitle').text('Edit User Account');
+                $('#modal-user-id').val(userObj.user_id);
+                $('#modal-full-name').val(userObj.full_name);
+                $('#modal-username').val(userObj.username);
+                $('#modal-password').val(''); // Don't expose password hash in forms, only allow updates
+                $('#modal-role').val(userObj.role);
+                $('#modal-status').val(userObj.status);
+            } else {
+                $('#userModalTitle').text('Add New User');
+                $('#modal-user-id').val('');
+                $('#modal-role').val('customer');
+                $('#modal-status').val('Active');
+            }
+            const modal = new bootstrap.Modal(document.getElementById('userModal'));
+            modal.show();
+        }
+
+        function saveUserAccount(event) {
+            event.preventDefault();
+            const userId = $('#modal-user-id').val();
+            const fullName = $('#modal-full-name').val().trim();
+            const username = $('#modal-username').val().trim();
+            const password = $('#modal-password').val();
+            const role = $('#modal-role').val();
+            const status = $('#modal-status').val();
+
+            const payload = {
+                full_name: fullName,
+                username: username,
+                role: role,
+                status: status
+            };
+            if (password !== '') payload.password = password;
+
+            if (userId) {
+                // Update existing user accounts
+                const response = LocalDB.adminUpdateUser(userId, payload);
+                if (response.success) {
+                    showToast('Success', 'User profile updated successfully!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+                    refreshUsersDirectory();
+                    refreshGlobalDashboardStats();
+                } else {
+                    showToast('Error', response.error || 'Failed to update user account', 'danger');
+                }
+            } else {
+                // Add/Register new user accounts (Admin registration bypasses public block)
+                if (!password) {
+                    showToast('Error', 'Password is required for new accounts', 'danger');
+                    return;
+                }
+                payload.password = password;
+                
+                // Call public backend registration since the backend API does the heavy lifting of seeding max ID
+                $.ajax({
+                    url: '/api/register',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(payload),
+                    success: function(response) {
+                        showToast('Success', 'New user account created successfully!', 'success');
+                        bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+                        refreshUsersDirectory();
+                        refreshGlobalDashboardStats();
+                    },
+                    error: function(xhr) {
+                        const errorMsg = xhr.responseJSON ? xhr.responseJSON.error : 'Registration failed';
+                        showToast('Error', errorMsg, 'danger');
+                    }
+                });
+            }
+        }
+
+        function toggleUserStatus(userId, currentStatus) {
+            const nextStatus = currentStatus === 'Active' ? 'Suspended' : 'Active';
+            const response = LocalDB.adminUpdateUser(userId, { status: nextStatus });
+            if (response.success) {
+                showToast('Success', `Account status updated to ${nextStatus}`, 'success');
+                refreshUsersDirectory();
+                refreshGlobalDashboardStats();
+            } else {
+                showToast('Error', response.error || 'Failed to toggle account status', 'danger');
+            }
+        }
+
+        function deleteUserAccount(userId, username) {
+            if (confirm(`Are you absolutely sure you want to permanently delete the user account '${username}'? This cannot be undone.`)) {
+                const response = LocalDB.adminDeleteUser(userId);
+                if (response.success) {
+                    showToast('Success', 'Account permanently removed from directory', 'success');
+                    refreshUsersDirectory();
+                    refreshGlobalDashboardStats();
+                } else {
+                    showToast('Error', response.error || 'Failed to remove user account', 'danger');
+                }
+            }
+        }
+
+        // --- 2. GLOBAL CATALOG OVERRIDE ACTIONS ---
+
+        function refreshInventoryData() {
+            const query = $('#inventory-search').val().trim();
+            const items = LocalDB.getItems(query);
+            const tbody = $('#catalog-directory-table');
+            tbody.empty();
+
+            if (!items.length) {
+                tbody.append('<tr><td colspan="8" class="text-center text-muted">No items matching catalog query.</td></tr>');
+                return;
+            }
+
+            items.forEach(item => {
+                const statusClass = item.quantity === 0 ? 'badge-out-of-stock' : (item.quantity < item.reorder_level ? 'badge-low-stock' : 'badge-in-stock');
+                const statusBadge = `<span class="status-badge ${statusClass}">${item.status}</span>`;
+                
+                tbody.append(`
+                    <tr>
+                        <td><strong>#${item.item_id}</strong></td>
+                        <td>${item.item_name}</td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-1 border border-secondary border-opacity-10">${item.category}</span></td>
+                        <td><i class="fa-solid fa-store me-1 text-indigo"></i> ${item.shop_name}</td>
+                        <td>${formatCurrency(item.unit_price)}</td>
+                        <td><code>${item.quantity} units</code></td>
+                        <td>${statusBadge}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary me-2 rounded-pill px-3" onclick="openItemModal(${JSON.stringify(item).replace(/"/g, '&quot;')})">
+                                <i class="fa-solid fa-pencil"></i> Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="deleteCatalogItem(${item.item_id})">
+                                <i class="fa-solid fa-trash-can"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        function openItemModal(itemObj) {
+            $('#itemModalTitle').text('Edit Catalog Item');
+            $('#modal-item-id').val(itemObj.item_id);
+            $('#modal-item-name').val(itemObj.item_name);
+            $('#modal-item-sku').val(itemObj.sku || '');
+            $('#modal-item-category').val(itemObj.category);
+            $('#modal-item-price').val(itemObj.unit_price);
+            $('#modal-item-quantity').val(itemObj.quantity);
+
+            const modal = new bootstrap.Modal(document.getElementById('itemModal'));
+            modal.show();
+        }
+
+        function saveCatalogItem(event) {
+            event.preventDefault();
+            const itemId = $('#modal-item-id').val();
+            
+            const payload = {
+                item_name: $('#modal-item-name').val().trim(),
+                sku: $('#modal-item-sku').val().trim(),
+                category: $('#modal-item-category').val().trim(),
+                unit_price: parseFloat($('#modal-item-price').val()),
+                quantity: parseInt($('#modal-item-quantity').val())
+            };
+
+            const response = LocalDB.updateItem(itemId, payload, currentAdminUser.user_id);
+            if (response.success) {
+                showToast('Success', 'Product catalog catalog updated!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('itemModal')).hide();
+                refreshInventoryData();
+                refreshGlobalDashboardStats();
+            } else {
+                showToast('Error', response.error || 'Failed to override catalog product values', 'danger');
+            }
+        }
+
+        function deleteCatalogItem(itemId) {
+            if (confirm('Are you sure you want to permanently override and delete this catalog product globally?')) {
+                const response = LocalDB.deleteItem(itemId, currentAdminUser.user_id);
+                if (response.success) {
+                    showToast('Success', 'Product globally deleted from catalog', 'success');
+                    refreshInventoryData();
+                    refreshGlobalDashboardStats();
+                } else {
+                    showToast('Error', response.error || 'Failed to remove catalog item', 'danger');
+                }
+            }
+        }
+
+        // --- 3. GLOBAL B2C ORDERS DISPATCH CONTROLLER ---
+
+        function refreshOrdersMonitor() {
+            // Role is passed as admin to override safety checks and fetch everything globally
+            const orders = LocalDB.customerGetOrders(currentAdminUser.user_id, 'admin');
+            const tbody = $('#orders-monitor-table');
+            tbody.empty();
+
+            if (!orders.length) {
+                tbody.append('<tr><td colspan="7" class="text-center text-muted">No orders placed on platform.</td></tr>');
+                return;
+            }
+
+            orders.forEach(order => {
+                const statusBadge = `<span class="status-badge-custom badge-${order.status.toLowerCase()}">${order.status}</span>`;
+                
+                // Formulate inline ordered products summaries
+                let itemsList = '';
+                order.items.forEach(itm => {
+                    itemsList += `<span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-5 me-1 mb-1" style="font-size:0.75rem;">${itm.item_name} (x${itm.quantity})</span>`;
+                });
+
+                const date = new Date(order.timestamp).toLocaleDateString();
+
+                tbody.append(`
+                    <tr>
+                        <td><strong>#${order.order_id}</strong></td>
+                        <td><i class="fa-solid fa-circle-user me-1 text-indigo"></i> ${order.username}</td>
+                        <td><div class="d-flex flex-wrap">${itemsList}</div></td>
+                        <td><strong>${formatCurrency(order.total_amount)}</strong></td>
+                        <td>${statusBadge}</td>
+                        <td class="text-muted">${date}</td>
+                        <td class="text-end">
+                            <select class="form-select form-select-sm d-inline-block w-auto rounded-pill px-3" onchange="changeOrderDispatchStatus(${order.order_id}, this.value)">
+                                <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                                <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                                <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        function changeOrderDispatchStatus(orderId, nextStatus) {
+            const response = LocalDB.retailerUpdateOrderStatus(orderId, nextStatus, currentAdminUser.user_id);
+            if (response.success) {
+                showToast('Success', `Order #${orderId} status set to ${nextStatus}`, 'success');
+                refreshOrdersMonitor();
+            } else {
+                showToast('Error', response.error || 'Failed to update order status', 'danger');
+            }
+        }
+
+        // --- 4. B2B NETWORK AUDITING STREAMS ---
+
+        function refreshAuditingStreams() {
+            // B2B stock request pipeline logs
+            const reqs = LocalDB.retailerGetRequests(); // returns all requests for admins
+            const reqTbody = $('#b2b-requests-table');
+            reqTbody.empty();
+
+            if (!reqs.length) {
+                reqTbody.append('<tr><td colspan="6" class="text-center text-muted">No B2B transfer requests logged.</td></tr>');
+            } else {
+                reqs.forEach(r => {
+                    const badgeClass = r.status === 'Approved' ? 'badge-active' : (r.status === 'Pending' ? 'badge-pending' : 'badge-suspended');
+                    const statusBadge = `<span class="status-badge-custom ${badgeClass}">${r.status}</span>`;
+
+                    reqTbody.append(`
+                        <tr>
+                            <td><strong>#${r.request_id}</strong></td>
+                            <td>Shop #${r.from_shop_id}</td>
+                            <td>Shop #${r.to_shop_id}</td>
+                            <td>${r.item_name}</td>
+                            <td><code>${r.quantity} units</code></td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                    `);
+                });
+            }
+
+            // B2B Retailer chat logs
+            const chats = LocalDB.retailerGetChats();
+            const chatsDiv = $('#chats-auditor-log');
+            chatsDiv.empty();
+
+            if (!chats.length) {
+                chatsDiv.append('<div class="text-center text-muted py-5">No messaging activity logged in retailer network.</div>');
+            } else {
+                chats.forEach(chat => {
+                    const time = new Date(chat.timestamp).toLocaleTimeString();
+                    chatsDiv.append(`
+                        <div class="chat-row">
+                            <div class="d-flex justify-content-between mb-1">
+                                <strong><i class="fa-solid fa-comments me-1 text-indigo"></i> ${chat.sender} &rarr; ${chat.receiver}</strong>
+                                <span class="chat-timestamp">${time}</span>
+                            </div>
+                            <div class="text-white-50" style="font-size: 0.85rem; word-break: break-all;">${chat.message}</div>
+                        </div>
+                    `);
+                });
+                
+                // Scroll chat log window to bottom automatically
+                chatsDiv.scrollTop(chatsDiv[0].scrollHeight);
+            }
+        }
+
+        // --- 5. PLATFORM ADMINISTRATION FLAGS & feature flags ---
+
+        function refreshSystemSettingsForm() {
+            const settings = LocalDB.adminGetSettings();
+            if (settings) {
+                $('#settings-maintenance-mode').prop('checked', settings.maintenance_mode);
+                $('#settings-auto-approve-b2b').prop('checked', settings.auto_approve_b2b);
+                $('#settings-enable-notifications').prop('checked', settings.enable_notifications);
+            }
+        }
+
+        function saveSystemSettings(event) {
+            event.preventDefault();
+            const payload = {
+                maintenance_mode: $('#settings-maintenance-mode').prop('checked'),
+                auto_approve_b2b: $('#settings-auto-approve-b2b').prop('checked'),
+                enable_notifications: $('#settings-enable-notifications').prop('checked')
+            };
+
+            const response = LocalDB.adminSaveSettings(payload);
+            if (response.success) {
+                showToast('Success', 'Platform feature flags successfully updated!', 'success');
+                refreshGlobalDashboardStats();
+            } else {
+                showToast('Error', 'Failed to update system flags', 'danger');
+            }
+        }
+    </script>
+</body>
+</html>

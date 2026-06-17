@@ -1,0 +1,82 @@
+[
+    {
+        "user_id": 4,
+        "username": "superadmin",
+        "password": "admin123",
+        "full_name": "Platform Super Administrator",
+        "role": "admin",
+        "status": "Active"
+    },
+    {
+        "user_id": 1,
+        "username": "admin",
+        "password": "admin123",
+        "full_name": "Administrator",
+        "role": "admin",
+        "status": "Suspended"
+    },
+    {
+        "user_id": 2,
+        "username": "muhammadans",
+        "password": "ans78600",
+        "full_name": "Muhammad Ans",
+        "role": "staff",
+        "status": "Active"
+    },
+    {
+        "user_id": 3,
+        "username": "ansbahi",
+        "password": "ans78600",
+        "full_name": "Retailer One Updated",
+        "role": "retailer",
+        "status": "Suspended"
+    },
+    {
+        "user_id": 5,
+        "username": "ans",
+        "password": "ans78600",
+        "full_name": "M Ans",
+        "role": "retailer",
+        "status": "Active"
+    },
+    {
+        "user_id": 6,
+        "username": "haroon",
+        "password": "haroon786",
+        "full_name": "Haroon",
+        "role": "customer",
+        "status": "Active"
+    },
+    {
+        "user_id": 7,
+        "username": "tayyab",
+        "password": "tayyab",
+        "full_name": "Tayyab",
+        "role": "retailer",
+        "status": "Active"
+    },
+    {
+        "user_id": 8,
+        "username": "talha",
+        "password": "talha",
+        "full_name": "Talha",
+        "role": "retailer",
+        "status": "Active"
+    },
+    {
+        "user_id": 9,
+        "username": "alikhan",
+        "password": "ali123",
+        "full_name": "Ali Khan",
+        "role": "retailer",
+        "status": "Active"
+    },
+    {
+        "user_id": 10,
+        "username": "retailer1",
+        "password": "pass",
+        "full_name": "Retailer One",
+        "role": "retailer",
+        "status": "Active"
+    }
+]

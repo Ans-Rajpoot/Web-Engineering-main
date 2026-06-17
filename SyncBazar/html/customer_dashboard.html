@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar — Customer Hub</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="customer_dashboard.html">
+                SyncBazar <span class="badge bg-primary fs-6 ms-1">B2C</span>
+            </a>
+            
+            <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav-collapse">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="nav-collapse">
+                <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+                    <span class="user-badge" id="nav-user-info">
+                        Welcome, Customer
+                    </span>
+                    <!-- Dark Mode Toggle Button -->
+                    <button class="btn btn-outline-light btn-sm px-3 fw-bold" id="theme-toggle-btn" onclick="toggleTheme()">
+                        🌙 Dark Mode
+                    </button>
+                    <!-- Cart Indicator -->
+                    <button class="btn btn-outline-light btn-sm px-3 fw-bold position-relative" onclick="window.location.href='customer_cart.html'">
+                        <i class="fas fa-shopping-cart me-1"></i> Cart
+                        <span id="cart-badge-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                    </button>
+                    <!-- Order Tracking -->
+                    <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='customer_orders.html'">
+                        <i class="fas fa-box-open me-1"></i> Track Orders
+                    </button>
+                    <!-- Notification Bell Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light btn-sm px-3 dropdown-toggle fw-bold" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell me-1"></i> Alerts
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end p-2" aria-labelledby="notifDropdown" style="width: 280px; font-size: 0.85rem;">
+                            <li><h6 class="dropdown-header fw-bold px-1 text-dark">🔔 Recent Alerts</h6></li>
+                            <li><hr class="dropdown-divider m-1"></li>
+                            <li><div class="text-success p-1"><i class="fas fa-tag me-1"></i> <strong>20% OFF:</strong> Use code BAZAR20 at checkout!</div></li>
+                            <li><div class="text-primary p-1"><i class="fas fa-truck me-1"></i> Delivery time under 15 minutes nearby!</div></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm px-3 fw-bold" onclick="performLogout()">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-wrapper flex-fill animate-fade-in py-4">
+        
+        <!-- Welcome Banner & Simulated GPS coordinate control center -->
+        <div class="card p-3 shadow-sm border-0 mb-4 bg-white rounded-3">
+            <div class="row align-items-center g-3">
+                <div class="col-md-7 col-12">
+                    <h3 class="fw-bold mb-1 text-dark">📍 Nearby Discovery Hub</h3>
+                    <p class="text-muted mb-0 small">Simulate your coordinate pin to search nearby retailers and calculate Haversine distances in real-time!</p>
+                </div>
+                <div class="col-md-5 col-12 d-flex gap-2">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-dark font-monospace fw-bold">Lat</span>
+                        <input type="number" step="0.0001" class="form-control" id="customer-lat" value="24.8607">
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-dark font-monospace fw-bold">Lon</span>
+                        <input type="number" step="0.0001" class="form-control" id="customer-lon" value="67.0011">
+                    </div>
+                    <button class="btn btn-primary btn-sm fw-bold px-3 text-nowrap" onclick="refreshNearbyProductsAndShops()">
+                        Pin Location
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Sidebar filters -->
+            <div class="col-lg-3 col-md-4 col-12">
+                <div class="bg-white p-3 rounded-3 border shadow-sm">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">🔍 Filter Products</h5>
+                    
+                    <!-- Search Input -->
+                    <div class="mb-3">
+                        <label for="search-input" class="form-label small fw-bold text-muted">Search Keywords</label>
+                        <input type="text" class="form-control" id="search-input" placeholder="Search by name, category..." oninput="filterCatalog()">
+                    </div>
+
+                    <!-- Category Selector -->
+                    <div class="mb-3">
+                        <label for="filter-category" class="form-label small fw-bold text-muted">Category</label>
+                        <select class="form-select" id="filter-category" onchange="filterCatalog()">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="groceries">Groceries</option>
+                            <option value="stationery">Stationery</option>
+                            <option value="furniture">Furniture</option>
+                        </select>
+                    </div>
+
+                    <!-- Max Price Slider -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <label for="filter-price" class="form-label small fw-bold text-muted mb-0">Max Price</label>
+                            <span class="small fw-semibold text-primary" id="price-val">Rs. 5,000</span>
+                        </div>
+                        <input type="range" class="form-range" id="filter-price" min="0" max="5000" step="50" value="5000" oninput="updatePriceSlider(this.value); filterCatalog();">
+                    </div>
+
+                    <!-- Availability Switch -->
+                    <div class="mb-4 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="filter-availability" onchange="filterCatalog()">
+                        <label class="form-check-label small fw-bold text-muted" for="filter-availability">Show In-Stock Only</label>
+                    </div>
+
+                    <button class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="resetFilters()">
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product catalog display area -->
+            <div class="col-lg-9 col-md-8 col-12">
+                <h4 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                    <span>🛍️</span> Dynamic Product Catalog
+                </h4>
+                
+                <!-- Skeleton Loader Animation Placeholder -->
+                <div class="row g-3" id="catalog-skeleton">
+                    <div class="col-md-4 col-sm-6 col-12 skeleton-loader">
+                        <div class="card border-0 p-3 shadow-sm bg-white" style="height: 320px;"></div>
+                    </div>
+                    <div class="col-md-4 col-sm-6 col-12 skeleton-loader">
+                        <div class="card border-0 p-3 shadow-sm bg-white" style="height: 320px;"></div>
+                    </div>
+                    <div class="col-md-4 col-sm-6 col-12 skeleton-loader">
+                        <div class="card border-0 p-3 shadow-sm bg-white" style="height: 320px;"></div>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="row g-3 d-none" id="catalog-grid">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Empty State UI -->
+                <div class="text-center py-5 d-none" id="catalog-empty-state">
+                    <div class="text-muted display-4 mb-3"><i class="fas fa-search-minus"></i></div>
+                    <h5 class="fw-bold text-dark">No products found matching filters.</h5>
+                    <p class="text-muted small">Try tweaking your search keywords or price filters.</p>
+                </div>
+
+                <!-- Nearby shops segment -->
+                <h4 class="fw-bold text-dark mt-5 mb-3 d-flex align-items-center gap-2">
+                    <span>🏪</span> Connected Retailer Network (Nearest First)
+                </h4>
+                <div class="row g-3" id="shops-grid">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product price comparison Dialog Modal -->
+    <div class="modal fade" id="comparePricesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+                <div class="modal-header border-0 bg-primary text-white py-2 px-3">
+                    <h6 class="modal-title fw-bold" id="compare-modal-title">Compare Retailer Prices</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <p class="text-muted small mb-3">Compare rates and distance options from nearby connected shops to secure the absolute best deal!</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-hover small mb-0">
+                            <thead>
+                                <tr class="table-light text-dark">
+                                    <th>Store Name</th>
+                                    <th>Price</th>
+                                    <th>Distance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compare-modal-body">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-dark text-white text-center" style="font-size: 0.9rem;">
+        <div class="container">
+            © 2025 SyncBazar — Local Retail Network Platform
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/app.js"></script>
+    
+    <!-- Custom Customer Script -->
+    <script>
+        const currentUser = checkAuth();
+        let allProducts = [];
+        let allShops = [];
+        let favoriteItems = JSON.parse(localStorage.getItem('fav_items')) || [];
+        let favoriteShops = JSON.parse(localStorage.getItem('fav_shops')) || [];
+        let compareModal = null;
+
+        $(document).ready(function() {
+            compareModal = new bootstrap.Modal(document.getElementById('comparePricesModal'));
+            refreshNearbyProductsAndShops();
+            updateCartBadge();
+        });
+
+        function refreshNearbyProductsAndShops() {
+            $("#catalog-skeleton").removeClass('d-none');
+            $("#catalog-grid").addClass('d-none');
+            $("#catalog-empty-state").addClass('d-none');
+
+            // Set small delay to showcase the premium Skeleton Loading animations
+            setTimeout(() => {
+                try {
+                    allProducts = LocalDB.customerGetProducts();
+                    allShops = LocalDB.getShops();
+                    
+                    filterCatalog();
+                    renderNearbyShops();
+                    
+                    $("#catalog-skeleton").addClass('d-none');
+                    $("#catalog-grid").removeClass('d-none');
+                } catch(err) {
+                    console.error("Discovery error:", err);
+                    $("#catalog-skeleton").addClass('d-none');
+                    $("#catalog-empty-state").removeClass('d-none').html('<p class="text-danger">Failed to sync database coordinates from server.</p>');
+                }
+            }, 600);
+        }
+
+        // Calculates location distance dynamically using user coordinates in pin system
+        function getComputedShopDistance(shop) {
+            const userLat = parseFloat($("#customer-lat").val()) || 24.8607;
+            const userLon = parseFloat($("#customer-lon").val()) || 67.0011;
+            const shopLat = parseFloat(shop.latitude) || 24.8607;
+            const shopLon = parseFloat(shop.longitude) || 67.0011;
+            return calculateHaversineDistance(userLat, userLon, shopLat, shopLon);
+        }
+
+        function filterCatalog() {
+            const query = $("#search-input").val().trim().toLowerCase();
+            const category = $("#filter-category").val();
+            const maxPrice = parseFloat($("#filter-price").val()) || 5000;
+            const showInStockOnly = $("#filter-availability").is(':checked');
+
+            let filtered = allProducts.map(p => {
+                // Compute dynamic shop distance relative to the pin
+                const distance = getComputedShopDistance(p.shop);
+                return { ...p, distance: distance };
+            });
+
+            // Sort products by nearest shop automatically!
+            filtered.sort((a, b) => a.distance - b.distance);
+
+            if (query) {
+                filtered = filtered.filter(p => p.item_name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            }
+            if (category) {
+                filtered = filtered.filter(p => p.category.toLowerCase() === category.toLowerCase());
+            }
+            filtered = filtered.filter(p => p.unit_price <= maxPrice);
+            if (showInStockOnly) {
+                filtered = filtered.filter(p => p.quantity > 0);
+            }
+
+            renderProducts(filtered);
+        }
+
+        function renderProducts(products) {
+            let html = "";
+            if (products.length > 0) {
+                products.forEach(p => {
+                    const statusBadge = p.quantity === 0 ? 'bg-danger' : (p.quantity < p.reorder_level ? 'bg-warning text-dark' : 'bg-success');
+                    const distanceStr = p.distance.toFixed(1) + ' km away';
+                    const isFav = favoriteItems.includes(p.item_id) ? 'fas fa-heart text-danger' : 'far fa-heart';
+
+                    html += `
+                        <div class="col-md-4 col-sm-6 col-12">
+                            <div class="card h-100 border shadow-sm rounded-3 animate-fade-in product-card-custom" style="background-color: white; border-radius: 10px;">
+                                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <span class="badge ${statusBadge} font-weight-bold" style="font-size: 0.75rem;">${p.status}</span>
+                                            <button class="btn btn-link p-0 border-0" onclick="toggleFavoriteItem(${p.item_id})">
+                                                <i class="${isFav}" style="font-size: 1.1rem;"></i>
+                                            </button>
+                                        </div>
+                                        <h5 class="card-title fw-bold text-dark mb-1" style="font-size: 1.05rem;">${p.item_name}</h5>
+                                        <div class="badge bg-secondary opacity-75 mb-2">${p.category}</div>
+                                        <div class="text-muted small mb-2"><i class="fas fa-store me-1 text-primary"></i>${p.shop.shop_name}</div>
+                                        <div class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1 text-danger"></i>${distanceStr}</div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <span class="fw-bold text-success fs-5">${formatCurrency(p.unit_price)}</span>
+                                            <span class="small text-muted font-monospace">${p.quantity} left</span>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-primary btn-sm flex-fill fw-bold" onclick="addToCart(${p.item_id})" ${p.quantity === 0 ? 'disabled' : ''}>
+                                                <i class="fas fa-shopping-cart me-1"></i> Add
+                                            </button>
+                                            <button class="btn btn-outline-primary btn-sm fw-bold px-2" title="Compare Prices" onclick="openComparePrices('${p.item_name}')">
+                                                <i class="fas fa-exchange-alt"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                $("#catalog-grid").html(html);
+                $("#catalog-empty-state").addClass('d-none');
+            } else {
+                $("#catalog-grid").html("");
+                $("#catalog-empty-state").removeClass('d-none');
+            }
+        }
+
+        function renderNearbyShops() {
+            let html = "";
+            let sortedShops = allShops.map(s => {
+                return { ...s, distance: getComputedShopDistance(s) };
+            });
+
+            // Nearest Shop Discovery Dynamic Sorting
+            sortedShops.sort((a, b) => a.distance - b.distance);
+
+            sortedShops.forEach(s => {
+                const isFav = favoriteShops.includes(s.shop_id) ? 'fas fa-heart text-danger' : 'far fa-heart';
+                html += `
+                    <div class="col-md-4 col-sm-6 col-12">
+                        <div class="card shadow-sm border p-3 bg-light h-100 rounded-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="fw-bold text-dark mb-1"><i class="fas fa-shop me-1 text-primary"></i> ${s.shop_name}</h6>
+                                <button class="btn btn-link p-0 border-0" onclick="toggleFavoriteShop(${s.shop_id})">
+                                    <i class="${isFav}" style="font-size: 1rem;"></i>
+                                </button>
+                            </div>
+                            <p class="text-muted small mb-2">${s.location}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <span class="badge bg-primary px-3 py-1 font-monospace fw-bold"><i class="fas fa-directions me-1"></i> ${s.distance.toFixed(1)} km</span>
+                                <span class="small text-warning"><i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="far fa-star"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            $("#shops-grid").html(html);
+        }
+
+        function openComparePrices(itemName) {
+            $("#compare-modal-title").text(`Compare Pricing: ${itemName}`);
+            const matches = allProducts.filter(p => p.item_name.toLowerCase() === itemName.toLowerCase());
+            
+            let html = "";
+            if (matches.length > 0) {
+                // Sort comparison options by lowest price first!
+                matches.sort((a, b) => a.unit_price - b.unit_price);
+                
+                matches.forEach(m => {
+                    const distance = getComputedShopDistance(m.shop).toFixed(1) + ' km';
+                    const statusText = m.quantity === 0 ? '<span class="text-danger fw-bold">Out of stock</span>' : '<span class="text-success fw-bold">In stock</span>';
+                    html += `
+                        <tr>
+                            <td class="fw-bold">${m.shop.shop_name}</td>
+                            <td class="text-success fw-bold">${formatCurrency(m.unit_price)}</td>
+                            <td><span class="badge bg-secondary">${distance}</span></td>
+                            <td>${statusText}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                html = `<tr><td colspan="4" class="text-center py-2 text-muted">No pricing offers found.</td></tr>`;
+            }
+            $("#compare-modal-body").html(html);
+            compareModal.show();
+        }
+
+        // LocalStorage Cart Manager
+        function addToCart(itemId) {
+            const product = allProducts.find(p => p.item_id === itemId);
+            if (!product) return;
+
+            let cart = JSON.parse(localStorage.getItem('syncbazar_cart')) || [];
+            const existing = cart.find(item => item.item_id === itemId);
+
+            if (existing) {
+                if (existing.quantity >= product.quantity) {
+                    showToast('Availability', `Cannot add more! Only ${product.quantity} units available.`, 'danger');
+                    return;
+                }
+                existing.quantity++;
+            } else {
+                cart.push({
+                    item_id: product.item_id,
+                    item_name: product.item_name,
+                    unit_price: product.unit_price,
+                    quantity: 1,
+                    shop_id: product.shop.shop_id,
+                    shop_name: product.shop.shop_name,
+                    max_stock: product.quantity
+                });
+            }
+
+            localStorage.setItem('syncbazar_cart', JSON.stringify(cart));
+            updateCartBadge();
+            showToast('Shopping Cart', `Added '${product.item_name}' to cart successfully!`, 'success');
+        }
+
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('syncbazar_cart')) || [];
+            const total = cart.reduce((acc, item) => acc + item.quantity, 0);
+            if (total > 0) {
+                $("#cart-badge-count").text(total).removeClass('d-none');
+            } else {
+                $("#cart-badge-count").addClass('d-none');
+            }
+        }
+
+        // Favorites managers
+        function toggleFavoriteItem(itemId) {
+            const index = favoriteItems.indexOf(itemId);
+            if (index > -1) {
+                favoriteItems.splice(index, 1);
+                showToast('Favorites', 'Removed product from favorites.', 'warning');
+            } else {
+                favoriteItems.push(itemId);
+                showToast('Favorites', 'Saved product to favorites!', 'success');
+            }
+            localStorage.setItem('fav_items', JSON.stringify(favoriteItems));
+            filterCatalog();
+        }
+
+        function toggleFavoriteShop(shopId) {
+            const index = favoriteShops.indexOf(shopId);
+            if (index > -1) {
+                favoriteShops.splice(index, 1);
+                showToast('Favorites', 'Removed shop from favorites.', 'warning');
+            } else {
+                favoriteShops.push(shopId);
+                showToast('Favorites', 'Saved shop to favorites!', 'success');
+            }
+            localStorage.setItem('fav_shops', JSON.stringify(favoriteShops));
+            renderNearbyShops();
+        }
+
+        function updatePriceSlider(val) {
+            $("#price-val").text(formatCurrency(val));
+        }
+
+        function resetFilters() {
+            $("#search-input").val("");
+            $("#filter-category").val("");
+            $("#filter-price").val(5000);
+            updatePriceSlider(5000);
+            $("#filter-availability").prop('checked', false);
+            filterCatalog();
+        }
+    </script>
+</body>
+</html>

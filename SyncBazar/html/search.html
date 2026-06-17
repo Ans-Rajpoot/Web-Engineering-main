@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar - Network Search</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="dashboard.html">
+                SyncBazar
+            </a>
+            <div class="ms-auto d-flex align-items-center">
+                <span class="user-badge me-3" id="nav-user-info">
+                    Welcome, Admin (admin)
+                </span>
+                <button class="btn btn-outline-light btn-sm px-3 fw-bold me-2" onclick="window.location.href='dashboard.html'">
+                    Dashboard
+                </button>
+                <button class="btn btn-outline-danger btn-sm px-3 fw-bold" onclick="performLogout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-wrapper flex-fill animate-fade-in">
+        
+        <!-- Header Page Title -->
+        <h2 class="fw-bold mb-4 text-dark" style="font-size: 1.55rem; display: flex; align-items: center; gap: 10px;">
+            <span>🔍</span> Network Search
+        </h2>
+
+        <!-- Search Panel Box (High Fidelity Blue Panel) -->
+        <div class="bg-primary text-white p-4 rounded-3 shadow-sm mb-4" style="background-color: var(--primary) !important;">
+            <h3 class="fw-bold mb-3 text-center" style="font-size: 1.35rem;">Search Across All Stores</h3>
+            
+            <form id="search-form" onsubmit="submitNetworkSearch(event)">
+                <div class="row justify-content-center g-2 align-items-center">
+                    <div class="col-auto">
+                        <label for="search-input" class="col-form-label fw-semibold" style="font-size: 1.05rem;">Search:</label>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <input type="text" class="form-control form-control-custom form-control-lg border-0 shadow-sm" id="search-input" placeholder="Enter product name, category, or SKU..." autofocus>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-danger btn-lg px-4 fw-bold shadow-sm" style="background-color: var(--danger); border-color: var(--danger);">
+                            Search
+                        </button>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-secondary btn-lg px-4 shadow-sm" style="background-color: #95a5a6; border-color: #95a5a6;" onclick="clearNetworkSearch()">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Area -->
+        <div class="bg-white p-4 rounded-3 border shadow-sm mb-4">
+            <h4 class="text-muted fw-normal mb-3" id="results-heading-text" style="font-size: 1.05rem;">
+                Enter search term to find items across all stores
+            </h4>
+
+            <div class="table-responsive table-responsive-custom">
+                <table class="table table-custom align-middle" id="search-results-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Store Location</th>
+                            <th style="width: 100px;">Quantity</th>
+                            <th style="width: 140px;">Price</th>
+                            <th style="width: 140px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="search-results-list">
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                Waiting for search terms...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar-custom mt-auto">
+        <span id="search-status-text">Ready to search</span>
+        <span class="small font-monospace" style="font-size: 0.8rem;">SyncBazar Network Status: Active</span>
+    </div>
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/search.js"></script>
+</body>
+</html>

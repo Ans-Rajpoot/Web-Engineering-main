@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SyncBazar — Retailer Network Collaboration</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Premium Custom Stylesheet -->
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* Simulation Banner */
+        .sim-control-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            border-left: 5px solid #4f46e5;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.1);
+            transition: all 0.3s ease;
+        }
+        body.dark-mode .sim-control-panel {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-left: 5px solid #6366f1;
+            color: #f1f5f9;
+        }
+        .sim-pulse-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 1.8s infinite;
+        }
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+        .text-indigo {
+            color: #4f46e5;
+        }
+        body.dark-mode .text-indigo {
+            color: #818cf8;
+        }
+        .border-indigo {
+            border-color: #4f46e5 !important;
+        }
+        body.dark-mode .border-indigo {
+            border-color: #6366f1 !important;
+        }
+
+        /* Unread Badges on Retailer Cards */
+        .retailer-card-wrapper {
+            position: relative;
+        }
+        .unread-chat-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 800;
+            border-radius: 12px;
+            padding: 3px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+            border: 2px solid white;
+            animation: bounce-badge 0.6s ease infinite alternate;
+            z-index: 10;
+        }
+        body.dark-mode .unread-chat-badge {
+            border: 2px solid #1e293b;
+        }
+        @keyframes bounce-badge {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-4px); }
+        }
+
+        /* Chat Bubbles */
+        .chat-msg-container {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0.75rem;
+            animation: msgFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes msgFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-msg-bubble {
+            max-width: 80%;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        .chat-msg-outgoing {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: white;
+            border-radius: 16px 16px 4px 16px;
+        }
+        .chat-msg-incoming {
+            align-self: flex-start;
+            background: #e2e8f0;
+            color: #1e293b;
+            border-radius: 16px 16px 16px 4px;
+        }
+        body.dark-mode .chat-msg-incoming {
+            background: #334155;
+            color: #f1f5f9;
+        }
+        .chat-msg-header {
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .chat-msg-footer {
+            font-size: 0.62rem;
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            opacity: 0.75;
+        }
+        .chat-status-icon {
+            font-size: 0.75rem;
+        }
+        .chat-status-delivered {
+            color: #38bdf8;
+        }
+
+        /* Toast Styling Custom Overlay */
+        #toast-container-custom {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1080;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+        .custom-live-toast {
+            pointer-events: auto;
+            width: 350px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: slideInToast 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transition: all 0.3s ease;
+        }
+        @keyframes slideInToast {
+            from { transform: translateX(120%) scale(0.9); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        .toast-loader-bar {
+            height: 3px;
+            background: #4f46e5;
+            width: 100%;
+            animation: toastProgress 4.0s linear forwards;
+        }
+        @keyframes toastProgress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        .card-retailer-highlight {
+            border: 2px solid #4f46e5 !important;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15) !important;
+        }
+
+        /* Dynamic Theme Border Accents & Badges for Identity Switches */
+        .accent-shop-1 { border-left-color: #4f46e5 !important; }
+        .accent-shop-2 { border-left-color: #10b981 !important; }
+        .accent-shop-3 { border-left-color: #f43f5e !important; }
+        .accent-shop-4 { border-left-color: #f59e0b !important; }
+        .accent-shop-5 { border-left-color: #06b6d4 !important; }
+        .accent-shop-default { border-left-color: #64748b !important; }
+        
+        .badge-shop-1 { background-color: #4f46e5 !important; color: white; }
+        .badge-shop-2 { background-color: #10b981 !important; color: white; }
+        .badge-shop-3 { background-color: #f43f5e !important; color: white; }
+        .badge-shop-4 { background-color: #f59e0b !important; color: white; }
+        .badge-shop-5 { background-color: #06b6d4 !important; color: white; }
+        .badge-shop-default { background-color: #64748b !important; color: white; }
+        
+        .avatar-initials {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="dashboard.html">
+                SyncBazar <span class="badge bg-success fs-6 ms-1">B2B</span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='dashboard.html'">
+                    <i class="fas fa-arrow-left me-1"></i> Dashboard
+                </button>
+                <button class="btn btn-outline-light btn-sm px-3 fw-bold" onclick="window.location.href='inventory.html'">
+                    <i class="fas fa-boxes me-1"></i> Inventory
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-wrapper flex-fill py-4 animate-fade-in">
+        
+        <h2 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+            <span>🤝</span> B2B Retailer Network Collaboration
+        </h2>
+
+        <div class="row g-4">
+            
+            <!-- Left Side: Discovery and Requests Management -->
+            <div class="col-lg-7 col-12 d-flex flex-column gap-4">
+                
+                <!-- Discovery Card -->
+                <div class="bg-white p-3 rounded-3 border shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-wifi me-1 text-primary"></i> Active Network Retailers</h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary btn-sm fw-bold px-3" onclick="openRequestStockModal()">
+                                <i class="fas fa-truck-moving me-1"></i> Request Stock
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-2" id="network-retailers-grid">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- B2B Requests Dashboard -->
+                <div class="bg-white p-3 rounded-3 border shadow-sm flex-fill">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-exchange-alt me-1 text-success"></i> Stock Transfer Requests</h5>
+                    
+                    <ul class="nav nav-tabs nav-tabs-custom mb-3" id="requestsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="incoming-tab" data-bs-toggle="tab" data-bs-target="#incoming" type="button" role="tab">
+                                Incoming Requests <span id="incoming-badge" class="badge bg-danger rounded-pill d-none">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="outgoing-tab" data-bs-toggle="tab" data-bs-target="#outgoing" type="button" role="tab">
+                                Outgoing Requests
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="requestsTabsContent">
+                        <!-- Incoming Requests Tab -->
+                        <div class="tab-pane fade show active" id="incoming" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped table-hover small mb-0">
+                                    <thead>
+                                        <tr class="table-light text-dark">
+                                            <th>Sender (Who Needs Stock)</th>
+                                            <th>Product Name</th>
+                                            <th>Qty Requested</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="incoming-requests-list">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Outgoing Requests Tab -->
+                        <div class="tab-pane fade" id="outgoing" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped table-hover small mb-0">
+                                    <thead>
+                                        <tr class="table-light text-dark">
+                                            <th>Receiver (Who I Asked)</th>
+                                            <th>Product Name</th>
+                                            <th>Qty Requested</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="outgoing-requests-list">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Live Collaboration Chat -->
+            <div class="col-lg-5 col-12">
+                <div class="bg-white p-3 rounded-3 border shadow-sm h-100 d-flex flex-column" style="min-height: 480px;">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-comments me-1 text-primary"></i> Retailer Network Chat Room</h5>
+                    
+                    <!-- Selecting shop to chat -->
+                    <div class="mb-3">
+                        <label for="chat-recipient" class="form-label small fw-bold text-muted">Select Active Retailer to Message</label>
+                        <select class="form-select form-select-sm" id="chat-recipient" onchange="loadChatThread()">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Chat Message Thread Box -->
+                    <div class="border rounded-3 p-3 flex-fill bg-light mb-3" id="chat-thread-box" style="height: 280px; overflow-y: auto;">
+                        <!-- Messages dynamically added here -->
+                    </div>
+
+                    <!-- Chat input controls -->
+                    <form id="chat-form" onsubmit="submitChatMessage(event)">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="chat-input-message" placeholder="Type coordinate/stock query..." required autocomplete="off">
+                            <button type="submit" class="btn btn-primary fw-bold px-3">
+                                Send <i class="fas fa-paper-plane ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- B2B Stock Request Form Modal -->
+    <div class="modal fade" id="requestStockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+                <div class="modal-header border-0 bg-primary text-white py-2 px-3">
+                    <h6 class="modal-title fw-bold">Send Urgent Inventory Request</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <form id="b2b-request-form" onsubmit="submitStockRequest(event)">
+                        <!-- Context info banner -->
+                        <div class="alert alert-info py-2 px-3 small mb-3 border-0" id="b2b-modal-context-info" style="background: rgba(59, 130, 246, 0.1); color: #1e3a8a; font-weight: 600;">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+
+                        <!-- Providing Shop -->
+                        <div class="mb-3">
+                            <label for="req-provider" class="form-label small fw-bold text-muted">Providing Retailer</label>
+                            <select class="form-select" id="req-provider" onchange="populateProviderItems(this.value); updateModalContextInfo();" required>
+                                <option value="">Select providing retailer...</option>
+                            </select>
+                        </div>
+
+                        <!-- Item to Request -->
+                        <div class="mb-3">
+                            <label for="req-item" class="form-label small fw-bold text-muted">Product to Request</label>
+                            <select class="form-select" id="req-item" required>
+                                <option value="">Select product...</option>
+                            </select>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="mb-4">
+                            <label for="req-quantity" class="form-label small fw-bold text-muted">Quantity Needed</label>
+                            <input type="number" min="1" class="form-control" id="req-quantity" placeholder="Units to request" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 fw-bold py-2">
+                            Send Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-dark text-white text-center" style="font-size: 0.9rem;">
+        <div class="container">
+            © 2025 SyncBazar — Local Retail Network Platform
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS and jQuery CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="../js/app.js"></script>
+
+    <script>
+        // ====================================================================
+        // PRODUCTION B2B NETWORK DASHBOARD CONTROLLER
+        // ====================================================================
+        
+        // 1. Session Setup
+        const currentUser = checkAuth() || { user_id: 1, username: "admin", full_name: "Main Store (Saddar Central)", role: "retailer" };
+        
+        // State Variables
+        let myShopId = 1;
+        let myName = "";
+        
+        let allShops = [];
+        let allRequests = [];
+        let allProducts = [];
+        let requestModal = null;
+        let syncInterval = null;
+        
+        // Real-time synchronization cache
+        let lastMessageCount = 0;
+        let lastRequestCount = 0;
+        const alertedRequestIds = new Set();
+        
+        $(document).ready(function() {
+            requestModal = new bootstrap.Modal(document.getElementById('requestStockModal'));
+            
+            // Initial data pull
+            loadLocalData();
+            
+            // Resolve active identity
+            const currentShop = resolveCurrentUserShop(currentUser, allShops);
+            myShopId = currentShop.shop_id;
+            myName = currentShop.shop_name;
+            
+            // Apply shop-specific theme color accent classes
+            const shopClassId = (myShopId >= 1 && myShopId <= 5) ? myShopId : "default";
+            
+            // Render active store badge dynamically
+            let headerDiv = $("h2.text-dark").parent();
+            if ($("#active-shop-badge").length === 0) {
+                $("h2.text-dark").after(`<div id="active-shop-badge" class="badge badge-shop-${shopClassId} px-3 py-2 rounded-pill font-monospace fw-bold fs-6 shadow-sm"><i class="fas fa-store me-1"></i> Active Store: <strong>${myName}</strong></div>`);
+                $("h2.text-dark").parent().addClass("d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2");
+                $("h2.text-dark").removeClass("mb-4").addClass("mb-0");
+            } else {
+                $("#active-shop-badge").removeClass("badge-shop-1 badge-shop-2 badge-shop-3 badge-shop-4 badge-shop-5 badge-shop-default")
+                    .addClass(`badge-shop-${shopClassId}`)
+                    .html(`<i class="fas fa-store me-1"></i> Active Store: <strong>${myName}</strong>`);
+            }
+            
+            // Render directory and requests
+            renderConnectedRetailers();
+            populateRecipients();
+            syncRealtimeState(true); // forceReload to populate cache
+            
+            // Add storage listener for real-time cross-tab updates
+            window.addEventListener('storage', handleCrossTabStorageChange);
+            
+            // Periodic sync loop for UI updates (every 1 second)
+            syncInterval = setInterval(() => {
+                syncRealtimeState(false);
+            }, 1000);
+        });
+        
+        // Clean up interval on navigation
+        window.onbeforeunload = function() {
+            clearInterval(syncInterval);
+        };
+        
+        function resolveCurrentUserShop(user, shops) {
+            if (!user) return { shop_id: 1, shop_name: "Main Store (Saddar Central)" };
+            
+            const username = (user.username || "").toLowerCase();
+            const fullName = (user.full_name || "").toLowerCase();
+            
+            // Check if manager_name matches
+            let found = shops.find(s => {
+                const mgr = (s.manager_name || "").toLowerCase();
+                return mgr.includes(username) || username.includes(mgr) || mgr.includes(fullName) || fullName.includes(mgr);
+            });
+            
+            if (!found) {
+                // Check if shop_name matches
+                found = shops.find(s => {
+                    const sname = (s.shop_name || "").toLowerCase();
+                    return sname.includes(username) || sname.includes(fullName);
+                });
+            }
+            
+            if (found) return found;
+            
+            // Fallback by ID
+            found = shops.find(s => s.shop_id === user.user_id);
+            if (found) return found;
+            
+            // Final fallback
+            return {
+                shop_id: user.user_id || 1,
+                shop_name: user.full_name || "Main Store (Saddar Central)"
+            };
+        }
+        
+        function loadLocalData() {
+            allShops = LocalDB.getShops() || [];
+            allProducts = LocalDB.customerGetProducts() || [];
+            allRequests = LocalDB.retailerGetRequests(myShopId) || [];
+        }
+        
+        function getMyShopGPS() {
+            const myShop = allShops.find(s => s.shop_id === myShopId);
+            return myShop ? { lat: parseFloat(myShop.latitude), lon: parseFloat(myShop.longitude) } : { lat: 24.8607, lon: 67.0011 };
+        }
+        
+        function renderConnectedRetailers() {
+            const gps = getMyShopGPS();
+            let html = "";
+            
+            // Dynamic directory filtering: Exclude current user's own shop
+            const otherShops = allShops.filter(s => s.shop_id !== myShopId);
+            if (otherShops.length === 0) {
+                $("#network-retailers-grid").html('<div class="text-muted p-2 small text-center"><i class="fas fa-store-slash d-block fs-3 mb-2 opacity-50"></i>No other active network retailers found.</div>');
+                return;
+            }
+            
+            const unreads = JSON.parse(localStorage.getItem('syncbazar_unreads')) || {};
+            const myUnreads = unreads[myShopId] || {};
+            
+            const activeChatRecipient = parseInt($("#chat-recipient").val());
+            
+            otherShops.forEach(s => {
+                const sLat = parseFloat(s.latitude) || 24.8607;
+                const sLon = parseFloat(s.longitude) || 67.0011;
+                const distance = calculateHaversineDistance(gps.lat, gps.lon, sLat, sLon);
+                
+                const unreadCount = myUnreads[s.shop_id] || 0;
+                const badgeHtml = unreadCount > 0 
+                    ? `<span class="unread-chat-badge">${unreadCount} new message${unreadCount > 1 ? 's' : ''}</span>` 
+                    : "";
+                
+                const isChatting = activeChatRecipient === s.shop_id;
+                
+                html += `
+                    <div class="col-md-6 col-12 retailer-card-wrapper">
+                        ${badgeHtml}
+                        <div class="card p-3 border shadow-sm h-100 bg-light transition-all ${isChatting ? 'card-retailer-highlight' : ''}">
+                            <h6 class="fw-bold text-dark mb-1"><i class="fas fa-store me-1 text-primary"></i> ${s.shop_name}</h6>
+                            <p class="text-muted small mb-2">${s.location}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <span class="badge bg-secondary font-monospace fw-bold">${distance.toFixed(1)} km away</span>
+                                <button class="btn btn-outline-primary btn-xs px-2 py-0 fw-bold" onclick="startChat(${s.shop_id})">
+                                    Chat <i class="fas fa-comment ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            $("#network-retailers-grid").html(html);
+        }
+        
+        function populateRecipients() {
+            let html = '<option value="">Select retailer...</option>';
+            const otherShops = allShops.filter(s => s.shop_id !== myShopId);
+            otherShops.forEach(s => {
+                const selected = s.shop_id === parseInt($("#chat-recipient").val()) ? "selected" : "";
+                html += `<option value="${s.shop_id}" ${selected}>${s.shop_name}</option>`;
+            });
+            $("#chat-recipient").html(html);
+        }
+        
+        function startChat(shopId) {
+            $("#chat-recipient").val(shopId);
+            clearUnreadCount(shopId);
+            renderConnectedRetailers();
+            populateRecipients();
+            loadChatThread(true);
+        }
+        
+        function clearUnreadCount(senderId) {
+            const unreads = JSON.parse(localStorage.getItem('syncbazar_unreads')) || {};
+            if (unreads[myShopId] && unreads[myShopId][senderId]) {
+                unreads[myShopId][senderId] = 0;
+                localStorage.setItem('syncbazar_unreads', JSON.stringify(unreads));
+            }
+        }
+        
+        function incrementUnreadCount(senderId) {
+            const unreads = JSON.parse(localStorage.getItem('syncbazar_unreads')) || {};
+            if (!unreads[myShopId]) unreads[myShopId] = {};
+            unreads[myShopId][senderId] = (unreads[myShopId][senderId] || 0) + 1;
+            localStorage.setItem('syncbazar_unreads', JSON.stringify(unreads));
+        }
+        
+        function loadChatThread(forceScroll = false) {
+            const recipientId = parseInt($("#chat-recipient").val());
+            const inputField = $("#chat-input-message");
+            const sendBtn = $("#chat-form button");
+
+            if (!recipientId) {
+                $("#chat-thread-box").html('<div class="text-muted text-center py-5 small"><i class="fas fa-comments fs-3 mb-2 d-block text-opacity-50 text-indigo"></i>Select a retailer to open message stream.</div>');
+                inputField.prop('disabled', true).attr('placeholder', 'Select a retailer to open message stream...');
+                sendBtn.prop('disabled', true);
+                return;
+            }
+
+            inputField.prop('disabled', false).attr('placeholder', 'Type coordinate/stock query...');
+            sendBtn.prop('disabled', false);
+
+            const dbChats = LocalDB.retailerGetChats() || [];
+            
+            // Map db chats to schema: { messageId, senderId, receiverId, text, timestamp }
+            const chats = dbChats.map((c, idx) => {
+                let senderIdParsed = c.sender;
+                if (!isNaN(c.sender)) senderIdParsed = parseInt(c.sender);
+                
+                let receiverIdParsed = c.receiver;
+                if (!isNaN(c.receiver)) receiverIdParsed = parseInt(c.receiver);
+                
+                return {
+                    messageId: c.messageId || (idx + 1),
+                    senderId: senderIdParsed,
+                    receiverId: receiverIdParsed,
+                    text: c.message || c.text,
+                    timestamp: c.timestamp
+                };
+            });
+
+            const recipientShop = allShops.find(s => s.shop_id === recipientId);
+            const recipientName = recipientShop ? recipientShop.shop_name : "";
+
+            // Filter thread: (senderId === myShopId && receiverId === recipientId) || (senderId === recipientId && receiverId === myShopId)
+            const thread = chats.filter(c => {
+                const matchesId = (c.senderId === myShopId && c.receiverId === recipientId) ||
+                                  (c.senderId === recipientId && c.receiverId === myShopId);
+                const matchesName = (c.senderId === myName && c.receiverId === recipientName) ||
+                                    (c.senderId === recipientName && c.receiverId === myName);
+                return matchesId || matchesName;
+            });
+
+            let html = "";
+            if (thread.length === 0) {
+                html = `<div class="text-muted text-center py-5 small"><i class="fas fa-comment-dots fs-3 mb-2 d-block text-opacity-50 text-indigo"></i>No chat history with ${recipientShop ? recipientShop.shop_name : 'selected retailer'}. Send a message to start!</div>`;
+            } else {
+                thread.forEach(c => {
+                    const isMe = c.senderId === myShopId || c.senderId === myName;
+                    const bubbleClass = isMe ? 'chat-msg-outgoing' : 'chat-msg-incoming';
+                    const timeStr = new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    
+                    const senderShopName = isMe ? myName : (recipientShop ? recipientShop.shop_name : "Other");
+
+                    html += `
+                        <div class="chat-msg-container">
+                            <div class="chat-msg-bubble ${bubbleClass}">
+                                <div class="chat-msg-header">${senderShopName}</div>
+                                <div>${c.text}</div>
+                                <div class="chat-msg-footer">
+                                    <span>${timeStr}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const box = document.getElementById('chat-thread-box');
+            const isNearBottom = box.scrollHeight - box.clientHeight - box.scrollTop < 80;
+            
+            $("#chat-thread-box").html(html);
+
+            if (forceScroll || isNearBottom) {
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+        
+        function submitChatMessage(event) {
+            event.preventDefault();
+            const recipientId = parseInt($("#chat-recipient").val());
+            const messageText = $("#chat-input-message").val().trim();
+
+            if (!recipientId) {
+                showToastAlert('Chat Error', 'Please select a recipient retailer first!', 'danger');
+                return;
+            }
+            if (!messageText) return;
+
+            sendMessage(recipientId, messageText);
+            $("#chat-input-message").val("").focus();
+        }
+
+        function sendMessage(recipientId, text) {
+            if (!recipientId || !text) return;
+            
+            const timestamp = new Date().toISOString();
+            
+            // Optimistically render on sender's screen (right side)
+            const timeStr = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const optimisticHtml = `
+                <div class="chat-msg-container">
+                    <div class="chat-msg-bubble chat-msg-outgoing">
+                        <div class="chat-msg-header">${myName}</div>
+                        <div>${text}</div>
+                        <div class="chat-msg-footer">
+                            <span>${timeStr}</span>
+                            <i class="fas fa-clock chat-status-icon ms-1" style="font-size: 0.65rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+            // Remove empty state message if present
+            if ($("#chat-thread-box .text-muted").length) {
+                $("#chat-thread-box").empty();
+            }
+            $("#chat-thread-box").append(optimisticHtml);
+            const box = document.getElementById('chat-thread-box');
+            box.scrollTop = box.scrollHeight;
+
+            const chatData = {
+                sender: String(myShopId),
+                receiver: String(recipientId),
+                message: text
+            };
+
+            // Post chat asynchronously
+            setTimeout(() => {
+                const res = LocalDB.retailerPostChat(chatData);
+                if (res && res.success) {
+                    // Update localStorage event for instant multi-tab sync
+                    const eventData = {
+                        messageId: Date.now(),
+                        senderId: myShopId,
+                        receiverId: recipientId,
+                        text: text,
+                        timestamp: timestamp
+                    };
+                    localStorage.setItem('syncbazar_chat_event', JSON.stringify(eventData));
+                    localStorage.removeItem('syncbazar_chat_event');
+                    
+                    loadChatThread(false);
+                } else {
+                    showToastAlert('Chat Error', 'Failed to save message to backend.', 'danger');
+                }
+            }, 50);
+        }
+        
+        function onMessageReceived(msg) {
+            const activeRecipientId = parseInt($("#chat-recipient").val());
+            if (msg.senderId === activeRecipientId) {
+                loadChatThread(false);
+            } else {
+                incrementUnreadCount(msg.senderId);
+                renderConnectedRetailers();
+                
+                const senderShop = allShops.find(s => s.shop_id === msg.senderId);
+                const senderName = senderShop ? senderShop.shop_name : "Another Retailer";
+                showToastAlert("New Message", `New message from <strong>${senderName}</strong>: "${msg.text}"`, "info");
+            }
+        }
+        
+        function openRequestStockModal() {
+            let html = '<option value="">Select providing retailer...</option>';
+            const otherShops = allShops.filter(s => s.shop_id !== myShopId);
+            otherShops.forEach(s => {
+                html += `<option value="${s.shop_id}">${s.shop_name}</option>`;
+            });
+            $("#req-provider").html(html);
+            
+            const activeChatRecipient = parseInt($("#chat-recipient").val());
+            if (activeChatRecipient) {
+                $("#req-provider").val(activeChatRecipient);
+                populateProviderItems(activeChatRecipient);
+            } else {
+                $("#req-item").html('<option value="">Select product...</option>');
+            }
+            
+            $("#req-quantity").val("");
+            updateModalContextInfo();
+            requestModal.show();
+        }
+
+        function populateProviderItems(providerShopId) {
+            if (!providerShopId) {
+                $("#req-item").html('<option value="">Select product...</option>');
+                return;
+            }
+
+            const globalInventory = LocalDB.getItems('', null, null);
+            
+            // Resolve selectedProvidingRetailer.id from providerShopId
+            let selectedProvidingRetailerId = null;
+            
+            // Try resolving via items first
+            const itemsForShop = globalInventory.filter(item => item.shop_id === parseInt(providerShopId));
+            if (itemsForShop.length > 0) {
+                selectedProvidingRetailerId = itemsForShop[0].retailer_id;
+            } else {
+                // Resolve using shop manager name mapping
+                const providerShop = allShops.find(s => s.shop_id === parseInt(providerShopId));
+                if (providerShop) {
+                    const mgr = (providerShop.manager_name || "").toLowerCase();
+                    if (mgr.includes("tayyab")) selectedProvidingRetailerId = 7;
+                    else if (mgr.includes("talha")) selectedProvidingRetailerId = 8;
+                    else if (mgr.includes("ali")) selectedProvidingRetailerId = 9;
+                    else if (mgr.includes("admin")) selectedProvidingRetailerId = 2;
+                }
+            }
+
+            // Treat partnerInventory and myInventory as separate states
+            const selectedProvidingRetailer = { id: selectedProvidingRetailerId };
+            const partnerInventory = globalInventory.filter(item => item.retailer_id === selectedProvidingRetailer.id);
+
+            let html = '<option value="">Select product...</option>';
+            if (partnerInventory.length === 0) {
+                html = '<option value="">No products available from this retailer</option>';
+            } else {
+                partnerInventory.forEach(p => {
+                    html += `<option value="${p.item_id}">${p.item_name} (Stock: ${p.quantity} units)</option>`;
+                });
+            }
+            $("#req-item").html(html);
+        }
+
+        function updateModalContextInfo() {
+            const providerName = $("#req-provider option:selected").val() 
+                ? $("#req-provider option:selected").text() 
+                : "[Selected Retailer]";
+            
+            $("#b2b-modal-context-info").html(
+                `<i class="fas fa-info-circle me-1 text-primary"></i> You (<strong>${myName}</strong>) are requesting stock from <strong>${providerName}</strong>.`
+            );
+        }
+
+        function submitStockRequest(event) {
+            event.preventDefault();
+            const providerId = parseInt($("#req-provider").val());
+            const itemId = parseInt($("#req-item").val());
+            const qty = parseInt($("#req-quantity").val()) || 0;
+
+            if (!providerId || !itemId || qty <= 0) {
+                showToastAlert('Request Validation', 'Please fill out all request parameters.', 'danger');
+                return;
+            }
+
+            createStockRequest(providerId, itemId, qty);
+        }
+
+        function createStockRequest(toShopId, itemId, quantity) {
+            const reqData = {
+                from_shop_id: myShopId,
+                to_shop_id: toShopId,
+                item_id: itemId,
+                quantity: quantity
+            };
+
+            const res = LocalDB.retailerCreateRequest(reqData, currentUser.user_id);
+            if (res && res.success) {
+                showToastAlert('B2B Inventory', 'Stock Transfer request submitted successfully!', 'success');
+                
+                // Trigger a cross-tab event
+                localStorage.setItem('syncbazar_request_event', JSON.stringify({ fromShopId: myShopId, toShopId: toShopId, timestamp: Date.now() }));
+                localStorage.removeItem('syncbazar_request_event');
+                
+                loadLocalData();
+                renderRequests();
+                requestModal.hide();
+            } else {
+                showToastAlert('B2B Error', res.error || 'Failed to submit request', 'danger');
+            }
+        }
+
+        function handleStockRequest(reqId, status) {
+            $("#incoming-requests-list button").prop('disabled', true);
+            setTimeout(() => {
+                onRequestStatusUpdated(reqId, status);
+            }, 100);
+        }
+
+        function onRequestStatusUpdated(requestId, status) {
+            const res = LocalDB.retailerHandleRequest(requestId, status, currentUser.user_id);
+            if (res && res.success) {
+                showToastAlert('B2B Request', `Stock request has been successfully ${status.toLowerCase()}ed!`, 'success');
+                
+                // Trigger a cross-tab event
+                localStorage.setItem('syncbazar_request_event', JSON.stringify({ requestId: requestId, status: status, timestamp: Date.now() }));
+                localStorage.removeItem('syncbazar_request_event');
+                
+                loadLocalData();
+                renderRequests();
+            } else {
+                showToastAlert('B2B Error', res.error || 'Failed to update request status', 'danger');
+                loadLocalData();
+                renderRequests();
+            }
+        }
+        
+        function renderRequests() {
+            // Outgoing Requests: show only rows where from_shop_id === myShopId
+            const outgoing = allRequests.filter(r => r.from_shop_id === myShopId);
+            let outHtml = "";
+
+            if (outgoing.length === 0) {
+                outHtml = `<tr><td colspan="4" class="text-center py-4 text-muted"><i class="fas fa-paper-plane fs-4 mb-2 d-block opacity-50"></i>No outgoing requests created.</td></tr>`;
+            } else {
+                outgoing.forEach(o => {
+                    const badge = o.status === 'Pending' ? 'bg-warning text-dark' : (o.status === 'Approved' ? 'bg-success' : 'bg-danger');
+                    outHtml += `
+                        <tr>
+                            <td class="fw-bold">${o.to_shop_name || ('Shop #' + o.to_shop_id)}</td>
+                            <td class="fw-semibold">${o.item_name}</td>
+                            <td>${o.quantity} units</td>
+                            <td><span class="badge ${badge}">${o.status}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+            $("#outgoing-requests-list").html(outHtml);
+
+            // Incoming Requests: show only rows where to_shop_id === myShopId
+            const incoming = allRequests.filter(r => r.to_shop_id === myShopId);
+            let inHtml = "";
+            let pendingCount = 0;
+
+            if (incoming.length === 0) {
+                inHtml = `<tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-inbox fs-4 mb-2 d-block opacity-50"></i>No incoming requests received.</td></tr>`;
+            } else {
+                incoming.forEach(i => {
+                    const badge = i.status === 'Pending' ? 'bg-warning text-dark' : (i.status === 'Approved' ? 'bg-success' : 'bg-danger');
+                    let actions = "";
+                    if (i.status === 'Pending') {
+                        pendingCount++;
+                        actions = `
+                            <button class="btn btn-success btn-xs px-2 py-0 fw-bold me-1" onclick="handleStockRequest(${i.request_id}, 'Approved')">
+                                Approve
+                            </button>
+                            <button class="btn btn-danger btn-xs px-2 py-0 fw-bold" onclick="handleStockRequest(${i.request_id}, 'Declined')">
+                                Reject
+                            </button>
+                        `;
+                    } else {
+                        actions = `<span class="text-muted small">Processed</span>`;
+                    }
+
+                    inHtml += `
+                        <tr>
+                            <td class="fw-bold">${i.from_shop_name || ('Shop #' + i.from_shop_id)}</td>
+                            <td class="fw-semibold">${i.item_name}</td>
+                            <td>${i.quantity} units</td>
+                            <td><span class="badge ${badge}">${i.status}</span></td>
+                            <td>${actions}</td>
+                        </tr>
+                    `;
+                });
+            }
+            $("#incoming-requests-list").html(inHtml);
+
+            if (pendingCount > 0) {
+                $("#incoming-badge").text(pendingCount).removeClass('d-none');
+            } else {
+                $("#incoming-badge").addClass('d-none');
+            }
+        }
+        
+        function syncRealtimeState(forceReload = false) {
+            loadLocalData();
+
+            // Load and parse chat messages
+            const dbChats = LocalDB.retailerGetChats() || [];
+            const chats = dbChats.map((c, idx) => {
+                let senderIdParsed = c.sender;
+                if (!isNaN(c.sender)) senderIdParsed = parseInt(c.sender);
+                
+                let receiverIdParsed = c.receiver;
+                if (!isNaN(c.receiver)) receiverIdParsed = parseInt(c.receiver);
+                
+                return {
+                    messageId: c.messageId || (idx + 1),
+                    senderId: senderIdParsed,
+                    receiverId: receiverIdParsed,
+                    text: c.message || c.text,
+                    timestamp: c.timestamp
+                };
+            });
+
+            const activeRecipientId = parseInt($("#chat-recipient").val());
+
+            if (!forceReload && chats.length > lastMessageCount) {
+                const newMessages = chats.slice(lastMessageCount);
+                newMessages.forEach(msg => {
+                    if (msg.receiverId === myShopId) {
+                        onMessageReceived(msg);
+                    }
+                });
+            }
+            lastMessageCount = chats.length;
+
+            // Check for B2B requests
+            if (!forceReload && allRequests.length > lastRequestCount) {
+                allRequests.forEach(req => {
+                    const reqId = req.request_id;
+                    if (req.to_shop_id === myShopId && !alertedRequestIds.has(reqId)) {
+                        alertedRequestIds.add(reqId);
+                        if (req.status === "Pending") {
+                            showToastAlert("New Stock Request", `Received request from <strong>${req.from_shop_name || ('Shop #' + req.from_shop_id)}</strong> for ${req.quantity} units of <strong>${req.item_name}</strong>.`, "warning");
+                        }
+                    }
+                });
+            }
+            
+            if (forceReload) {
+                allRequests.forEach(req => {
+                    alertedRequestIds.add(req.request_id);
+                });
+            }
+            lastRequestCount = allRequests.length;
+
+            renderRequests();
+            renderConnectedRetailers();
+            
+            // Reload active chat thread periodically (without forcing scroll)
+            if (activeRecipientId) {
+                loadChatThread(false);
+            }
+        }
+
+        function handleCrossTabStorageChange(event) {
+            if (event.key === 'syncbazar_chat_event' || event.key === 'syncbazar_request_event') {
+                syncRealtimeState(false);
+            }
+        }
+        
+        // Export handlers globally for triggers
+        window.sendMessage = sendMessage;
+        window.onMessageReceived = onMessageReceived;
+        window.createStockRequest = createStockRequest;
+        window.onRequestStatusUpdated = onRequestStatusUpdated;
+        window.startChat = startChat;
+        window.handleStockRequest = handleStockRequest;
+
+        function showToastAlert(title, message, type = 'success') {
+            let toastContainer = $("#toast-container-custom");
+            if (!toastContainer.length) {
+                $("body").append('<div id="toast-container-custom"></div>');
+                toastContainer = $("#toast-container-custom");
+            }
+
+            const toastId = 'toast-' + Date.now() + Math.floor(Math.random() * 1000);
+            
+            let bgStyle = "background: rgba(15, 23, 42, 0.95); border-left: 5px solid #10b981;";
+            let icon = '<i class="fas fa-check-circle text-success me-2 fs-5"></i>';
+            
+            if (type === 'danger') {
+                bgStyle = "background: rgba(15, 23, 42, 0.95); border-left: 5px solid #ef4444;";
+                icon = '<i class="fas fa-times-circle text-danger me-2 fs-5"></i>';
+            } else if (type === 'warning') {
+                bgStyle = "background: rgba(15, 23, 42, 0.95); border-left: 5px solid #f59e0b;";
+                icon = '<i class="fas fa-exclamation-triangle text-warning me-2 fs-5"></i>';
+            } else if (type === 'info') {
+                bgStyle = "background: rgba(15, 23, 42, 0.95); border-left: 5px solid #3b82f6;";
+                icon = '<i class="fas fa-info-circle text-primary me-2 fs-5"></i>';
+            }
+
+            const toastHtml = `
+                <div id="${toastId}" class="custom-live-toast p-3" style="${bgStyle}">
+                    <div class="d-flex align-items-start justify-content-between">
+                        <div class="d-flex align-items-center">
+                            ${icon}
+                            <div>
+                                <strong class="text-white small d-block">${title}</strong>
+                                <span class="text-white text-opacity-80" style="font-size: 0.8rem;">${message}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" style="font-size: 0.7rem; margin-top: -2px;" onclick="$('#${toastId}').remove()"></button>
+                    </div>
+                    <div class="toast-loader-bar mt-2"></div>
+                </div>
+            `;
+
+            toastContainer.append(toastHtml);
+
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch(e) {}
+
+            setTimeout(() => {
+                $(`#${toastId}`).fadeOut(300, function() {
+                    $(this).remove();
+                });
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
